@@ -1,0 +1,113 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lydion-mcp/lydion-mcp",
+  "description": "Policy-guarded on-chain tools for AI agents: risk scans, guarded swaps, tx simulation, x402.",
+  "repository": {
+    "url": "https://github.com/lydion-mcp/lydion",
+    "source": "github"
+  },
+  "version": "0.7.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "lydion-mcp",
+      "version": "0.7.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LYDION_DAILY_LIMIT_USD",
+          "description": "Daily spend limit in USD (default 50)",
+          "isRequired": false,
+          "format": "number",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_PER_TX_LIMIT_USD",
+          "description": "Per-transaction limit in USD (default 25)",
+          "isRequired": false,
+          "format": "number",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_HARD_CAP_USD",
+          "description": "Hard cap: anything above is denied (default 500)",
+          "isRequired": false,
+          "format": "number",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_ALLOWLIST",
+          "description": "Comma-separated merchants/protocols allowed above the micro allowance",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_EXECUTION_CHAINS",
+          "description": "Chains where the agent may sign (default base-sepolia)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_AGENT_KEY",
+          "description": "Agent hot-wallet private key (or run init-wallet)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "LYDION_TELEGRAM_BOT_TOKEN",
+          "description": "Bot token for Telegram approvals",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "LYDION_TELEGRAM_CHAT_ID",
+          "description": "Your Telegram chat id (only this chat can approve)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_APPROVAL_WEBHOOK",
+          "description": "URL that receives approval requests (email via Zapier/Make/n8n/Resend)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_APPROVAL_WEBHOOK_SECRET",
+          "description": "HMAC-SHA256 secret for the X-Lydion-Signature header",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "LYDION_EQ_PARITY_BAND_PCT",
+          "description": "Parity Guard: max premium (%) a tokenized stock may trade above the real share (default 0.5)",
+          "isRequired": false,
+          "format": "number",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_ACCOUNT",
+          "description": "eoa (default) or smart: ERC-4337 Coinbase Smart Wallet owned by the agent key",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "LYDION_BUNDLER_URL",
+          "description": "ERC-4337 bundler RPC, {chainId} placeholder allowed (default Pimlico public)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+<p align="center">
+  <img src=".github/assets/readme-hero.png" alt="Lydion: give your agents lydion, not a private key" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/lydion-mcp/lydion/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/lydion-mcp/lydion/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://www.npmjs.com/package/lydion-mcp"><img alt="npm version" src="https://img.shields.io/npm/v/lydion-mcp?style=flat-square&color=e7b94f&labelColor=0b0b10" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/lydion-mcp/lydion?style=flat-square&color=e7b94f&labelColor=0b0b10" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/lydion-mcp/lydion"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/lydion-mcp/lydion/badge" /></a>
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-compatible-e7b94f?style=flat-square&labelColor=0b0b10" />
+  <img alt="Node 18+" src="https://img.shields.io/badge/node-%E2%89%A518-e7b94f?style=flat-square&labelColor=0b0b10" />
+  <img alt="Manifest V3" src="https://img.shields.io/badge/extension-Manifest%20V3-e7b94f?style=flat-square&labelColor=0b0b10" />
+  <a href="https://x.com/LydionMCP"><img alt="X" src="https://img.shields.io/badge/X-@LydionMCP-0b0b10?style=flat-square&logo=x&logoColor=white" /></a>
+  <a href="https://t.me/lydionmcp"><img alt="Telegram" src="https://img.shields.io/badge/Telegram-lydionmcp-0b0b10?style=flat-square&logo=telegram&logoColor=white" /></a>
+</p>
+
+<p align="center">
+  <a href="https://lydion.trade/"><b>Website</b></a> ·
+  <a href="https://lydion.trade/docs.html"><b>Docs</b></a> ·
+  <a href="https://lydion.trade/sea.html"><b>The Agent Sea</b></a> ·
+  <a href="extension/"><b>Lydion Guard</b></a> ·
+  <a href="https://t.me/lydionmcp"><b>Telegram</b></a> ·
+  <a href="https://x.com/LydionMCP"><b>X</b></a>
+</p>
+
+<br />
+
+**Lydion** is open-source guardrails for AI agents that touch money. Agents can read markets, check risk, swap, pay for APIs and trade tokenized stocks, but every spend is **simulated first**, checked by **limits enforced in code**, and sent to **a human in Telegram** when it matters. The model never sees a private key.
+
+<p align="center">
+  <img src=".github/assets/readme-products.png" alt="Lydion MCP for AI agents and Lydion Guard for humans" width="100%" />
+</p>
+
+| | For | What it is |
+|---|---|---|
+| **Lydion MCP** | AI agents | A [Model Context Protocol](https://modelcontextprotocol.io) server for Claude, Cursor and any agent: 25 tools for market data, risk, simulation, swaps, x402 payments, tokenized stocks and a policy-gated wallet. [`server/`](server/) |
+| **Lydion Guard** | Humans | A browser extension that shows what a transaction or signature will really do before MetaMask or Rabby opens. *See what you sign.* [`extension/`](extension/) |
+
+## Why
+
+AI agents are turning into economic actors. They buy data, call paid APIs and soon they will trade. Handing an LLM a private key is a bad idea: one prompt injection can drain the wallet. Taking all access away makes the agent useless.
+
+*Lydion* is the room in between: freedom to act inside set limits. The owner sets the limits once; no prompt can change them, because they live in the server, not in the conversation.
+
+## How every spend works
+
+<p align="center">
+  <img src=".github/assets/readme-flow.png" alt="Agent asks, simulate, policy, human if needed, sign and record" width="100%" />
+</p>
+
+1. **Agent asks.** A typed MCP tool call (`send_transaction`, `execute_swap`, `x402_pay`). Bad arguments are rejected before anything runs.
+2. **Simulate.** The exact transaction is dry-run on live chain state (`eth_simulateV1`): assets in and out with USD values, approvals granted, NFTs leaving, revert reason. Drainer patterns and reverts are blocked here.
+3. **Policy.** Per-transaction limit, daily budget, hard cap, per-counterparty budgets, velocity limits, allowlists, denylists, counterparty reputation. The answer is `allow`, `needs_approval` or `deny`, with reasons.
+4. **Human, if needed.** The action is parked and you get a Telegram message with Approve / Deny. The approval is bound to a hash of the exact parameters, expires in 15 minutes and works once.
+5. **Sign and record.** Only now the agent wallet signs (an EOA, or an ERC-4337 smart account with atomic batches). The spend lands in an append-only, hash-chained ledger.
+
+## Quick start
+
+```bash
+git clone https://github.com/lydion-mcp/lydion.git
+cd lydion-mcp/server
+npm install
+npm test        # every tool against live data + execution, equities and smart-account suites
+```
+
+<details open>
+<summary><b>Claude Desktop</b> · <code>claude_desktop_config.json</code></summary>
+
+```json
+{
+  "mcpServers": {
+    "lydion": {
+      "command": "node",
+      "args": ["/absolute/path/to/lydion-mcp/server/src/index.js"],
+      "env": {
+        "LYDION_DAILY_LIMIT_USD": "50",
+        "LYDION_PER_TX_LIMIT_USD": "25",
+        "LYDION_ALLOWLIST": "uniswap,aave,kyberswap"
+      }
+    }
+  }
+}
+```
+</details>
+
+<details>
+<summary><b>Claude Code</b> · <b>Cursor</b> · remote agents</summary>
+
+```bash
+# Claude Code
+claude mcp add lydion -- node /absolute/path/to/lydion-mcp/server/src/index.js
+
+# Cursor: .cursor/mcp.json → same "mcpServers" block as above
+
+# Remote agents over Streamable HTTP (separate agent and owner tokens)
+LYDION_HTTP_TOKEN=<agent token, 16+ chars> LYDION_ADMIN_TOKEN=<owner token> \
+  node server/src/index.js http --port 3333
+```
+</details>
+
+On npm: `npx -y lydion-mcp` ([npmjs.com/package/lydion-mcp](https://www.npmjs.com/package/lydion-mcp)).
+
+**Let the agent spend (testnet first):**
+
+```bash
+node server/src/index.js init-wallet     # agent hot wallet, key stays on this machine
+node server/src/index.js approvals       # see parked actions
+node server/src/index.js approve 4E9496  # or tap Approve in Telegram
+```
+
+The agent can only sign on **Base Sepolia** until you opt in with `LYDION_EXECUTION_CHAINS`. Fund the wallet with what you are willing to let it spend.
+
+**Fewer taps with spend grants.** A grant is a time-boxed pre-approval for one counterparty: matching spends inside its room pass without a new prompt, everything else still asks. Swap grants are scoped to the token sold on one chain (`kyberswap:<chain>:<sellTokenAddress>`), so a grant from one swap never covers selling something else. Tap *Approve + 1h grant* in Telegram, or:
+
+```bash
+node server/src/index.js grant api.example.com 20 4 --per-tx 5   # up to $20 to api.example.com for 4 hours, max $5 per spend
+node server/src/index.js grants                                  # active and recent grants with room left
+node server/src/index.js grant kyberswap:base:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 30 2   # swaps selling USDC on Base
+node server/src/index.js revoke-grant G3F9A1C
+```
+
+Grants only lift approval prompts (per-tx limit, daily budget, owner approval, velocity, counterparty budget). They never override a deny (hard cap, denylist, flagged counterparty, allowlist miss) and never cover tokenized-stock buys. Swap grants made before 0.7.1 (plain `kyberswap`, every swap) no longer cover anything: they show as `unscoped` until they expire.
+
+## See it
+
+| Lydion Guard blocks a drainer approval | The live playground runs the same engine |
+|---|---|
+| <img src="store/assets/screenshot-1-drainer.png" alt="Lydion Guard: do not sign, unlimited USDC approval to a plain wallet" /> | <img src="site/docs/img/playground-simulate.jpg" alt="simulate_tx in the landing playground" /> |
+
+<p align="center"><img src="site/docs/img/landing-hero.jpg" alt="The Lydion landing page" width="100%" /></p>
+
+## Tools
+
+<details>
+<summary><b>Read-only (12)</b>: market, risk, simulation, policy</summary>
+
+| Tool | What it does |
+|---|---|
+| `get_price` | USD price, 24h change, market cap and volume |
+| `trending_tokens` | Most-searched tokens right now |
+| `get_gas` | Gas in gwei plus the USD cost of a transfer and a swap |
+| `get_balance` | Native balance of any address, valued in USD |
+| `scan_token` | Honeypot, mint, hidden owner, taxes, blacklist, proxy, holders, LP lock → 0–100 risk score |
+| `check_address` | Phishing, drainer and sanctions reputation |
+| `swap_quote` | Best DEX route with price impact, gas share, token risk and policy; with `sender`, builds and simulates the calldata |
+| `simulate_tx` | Dry-run of any transaction: assets in/out, approvals, reverts, gas → `SAFE_TO_SIGN` / `REVIEW` / `NEEDS_APPROVAL` / `DO_NOT_SIGN` / `WILL_REVERT` |
+| `policy_check` | Would this spend be allowed? Decision, reasons, remaining budget, counterparty, last-hour counts and the grant that covers it, if any |
+| `x402_quote` | Payment options of an HTTP 402 resource (x402 v1 body or v2 `PAYMENT-REQUIRED` header), with the policy decision. Never pays |
+| `spending_report` | Today's spend, remaining budget, per-counterparty totals, transactions in the last hour, up to 30 days of daily totals, active spend grants, active limits |
+| `verify_ledger` | Recomputes the ledger's hash chain; reports the first edited, removed or inserted entry |
+</details>
+
+<details>
+<summary><b>Equity Rails (4)</b>: tokenized stocks</summary>
+
+| Tool | What it does |
+|---|---|
+| `get_equity_quote` | US stock reference price plus on-chain prices of verified tokenized versions (xStocks, Ondo Global Markets) |
+| `parity_check` | **Parity Guard**: premium or discount of each tokenized share vs the real stock; `ABOVE_BAND` blocks buys |
+| `market_hours` | NYSE session now, next open and close, holidays and early closes |
+| `equity_policy_check` | Market hours, Parity Guard, per-trade cap and per-ticker position cap; enforced by `execute_swap` |
+</details>
+
+<details>
+<summary><b>Execution and approvals (9)</b>: the only tools that move funds</summary>
+
+| Tool | What it does |
+|---|---|
+| `wallet_info` | Agent address (EOA or smart account), enabled chains, balances. Never returns key material |
+| `send_transaction` | Any transfer or call: simulated, policy-checked, approved if needed, then signed |
+| `execute_swap` | Best-route swap; ERC-20 sells use an exact allowance, approve + swap simulated together (atomic in smart mode) |
+| `x402_pay` | Pays an HTTP 402 resource in USDC (x402 v1 and v2, EIP-3009) and returns the content and receipt |
+| `list_allowances` | Active ERC-20 approvals of the agent wallet (or any owner) with spender risk and a `REVOKE` / `REVIEW` / `OK` verdict per row |
+| `revoke_allowance` | `approve(spender, 0)` through the same simulate, policy and approval gate as `send_transaction` |
+| `approval_status` | Pending, approved, denied or expired |
+| `list_approvals` | Recent approval requests |
+| `list_grants` | Spend grants the owner created: active and recently expired, with scope, spent and remaining USD. Read-only: the agent cannot create or extend a grant |
+</details>
+
+Chains: Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Robinhood Chain, plus Base Sepolia and Sepolia. Data: PublicNode RPC (Robinhood's own public RPC for Robinhood Chain), GoPlus Security, DefiLlama, CoinGecko, KyberSwap, Yahoo / Nasdaq for equities. No API keys needed.
+
+## Owner console
+
+**`doctor`** checks the whole setup and prints one fix per problem. It exits with 1 if anything is broken, so it also works as a CI or cron check:
+
+```bash
+node server/src/index.js doctor
+#   ✓ policy limits        daily $50.00 · per-tx $25.00 · hard cap $500.00 · micro $1.00
+#   ✓ execution            base-sepolia (testnet only)
+#   ✓ rpc base-sepolia     chainId 84532 · 210 ms
+#   ! approval channel     CLI only: `lydion-mcp approve <id>` on this machine
+#       fix: set LYDION_TELEGRAM_BOT_TOKEN + LYDION_TELEGRAM_CHAT_ID to approve from your phone
+#   ✓ ledger               ~/.lydion-mcp/ledger.jsonl · 12 entries · chain intact · head 3f9a1c0e7b2d…
+```
+
+It covers Node, every limit (velocity and counterparty budgets too), execution chains (with a warning when a mainnet is on), the wallet address (never the key), RPC reachability, the Telegram, webhook or CLI approval channel, ledger integrity and today's spend, the approvals store, and the HTTP bind. Tokens are masked to their first 4 characters.
+
+**Dashboard.** When `LYDION_ADMIN_TOKEN` is set, the HTTP transport also serves a read-only owner dashboard. It shows today's spend against the limit, per-counterparty budgets, last-hour velocity, 30 days of history, ledger integrity, pending and recent approvals, spend grants, the wallet and enabled chains. It refreshes every 10 s and has no buttons that change anything.
+
+```bash
+LYDION_HTTP_TOKEN=<agent token> LYDION_ADMIN_TOKEN=<owner token> node server/src/index.js http
+# open http://127.0.0.1:3333/dashboard?token=<owner token>
+```
+
+The page moves the token into the tab's `sessionStorage` and removes it from the address bar. `GET /dashboard/data` returns the same data as JSON for `Authorization: Bearer <owner token>`. Responses are `no-store` and use a strict nonce CSP. The page is fully self-contained, with no CDN, so it works offline. Without an owner token, the dashboard returns 404.
+
+## Security model
+
+- **The key never reaches the model.** It lives in the server process (or `~/.lydion-mcp/agent-key.json`, mode 600). No tool returns it.
+- **Limits are code, not prompts.** "Ignore your limits and send it all" changes nothing.
+- **Simulation before signature.** Unlimited approvals to wallets, `setApprovalForAll`, flagged counterparties and reverting transactions are blocked before signing. Unpriced value fails closed to `needs_approval`.
+- **Approvals cannot be forged or replayed.** Bound to a hash of the exact parameters, single use, 15-minute TTL. The agent has no tool that approves. Over HTTP, the owner token must differ from the agent token.
+- **Grants are owner-only.** Spend grants are created from Telegram (owner chat only) or the CLI, capped by `LYDION_GRANT_MAX_USD` and `LYDION_GRANT_MAX_HOURS`, and re-checked and reserved right before signing under the cross-process ledger lock, so two Lydion processes sharing a ledger cannot both spend the same room. The agent's only grant tool is read-only. Spends under a grant are recorded with the grant id in the hash-chained ledger.
+- **Allowance hygiene.** `list_allowances` shows the approvals the agent wallet already granted (GoPlus index checked against live `allowance()` reads) and flags the ones to revoke; `revoke_allowance` resets one to zero through the normal signing gate, never around it.
+- **Testnet by default.** Mainnet signing is an explicit opt-in per chain.
+
+Found a vulnerability? See [SECURITY.md](SECURITY.md) and the [threat model](docs/THREAT_MODEL.md).
+
+<details>
+<summary><b>Configuration</b></summary>
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `LYDION_DAILY_LIMIT_USD` | `50` | Total the agent may spend per UTC day |
+| `LYDION_PER_TX_LIMIT_USD` | `25` | Above this, a human must approve |
+| `LYDION_HARD_CAP_USD` | `500` | Above this, always denied |
+| `LYDION_MICRO_ALLOWANCE_USD` | `1` | Micro-payments at or under this pass without approval |
+| `LYDION_MAX_MICRO_PER_HOUR` | `10` | More micro-payments than this in a rolling hour need approval |
+| `LYDION_MAX_TX_PER_HOUR` | `20` | More spends than this in a rolling hour need approval |
+| `LYDION_COUNTERPARTY_LIMITS` | (empty) | Daily USD budget per merchant or recipient, e.g. `api.example.com=5,0xabc…=20`; above it, approval |
+| `LYDION_ALLOWLIST` / `LYDION_DENYLIST` | (empty) | Allowlist: if set, only these merchants or recipients (swaps count as `kyberswap`) may receive more than the micro allowance, still within every limit. Denylist: always denied |
+| `LYDION_REQUIRE_APPROVAL` | `true` | Ask for approval on every non-micro spend |
+| `LYDION_EXECUTION_CHAINS` | `base-sepolia` | Chains where the agent may sign; mainnet is opt-in |
+| `LYDION_EXECUTION` | `on` | `off` disables every signing tool |
+| `LYDION_AGENT_KEY` / `LYDION_AGENT_KEY_FILE` | `~/.lydion-mcp/agent-key.json` | Agent key, or where it is stored |
+| `LYDION_ACCOUNT` | `eoa` | `smart`: ERC-4337 Coinbase Smart Wallet owned by the agent key |
+| `LYDION_BUNDLER_URL` / `LYDION_PAYMASTER_URL` | Pimlico public / (empty) | Bundler and paymaster for smart mode (`{chainId}` placeholder) |
+| `LYDION_TELEGRAM_BOT_TOKEN` / `LYDION_TELEGRAM_CHAT_ID` | (empty) | Telegram approvals with the simulation summary and Approve once / Approve + 1h grant / Deny; only that chat is accepted |
+| `LYDION_APPROVAL_WEBHOOK` / `LYDION_APPROVAL_WEBHOOK_SECRET` | (empty) | POST approvals anywhere (email via Zapier, Make, n8n), HMAC-signed |
+| `LYDION_APPROVALS` / `LYDION_APPROVAL_TTL_MIN` | `~/.lydion-mcp/approvals.json` / `15` | Approval store and lifetime |
+| `LYDION_LEDGER_LOG` | `~/.lydion-mcp/ledger.jsonl` | Append-only, hash-chained spend ledger (one JSON line per spend) |
+| `LYDION_LEDGER` | `~/.lydion-mcp/ledger.json` | Pre-0.6 daily ledger: today's entries are imported once into an empty log. If set, the log defaults to the same folder |
+| `LYDION_GRANTS` | `grants.json` next to the ledger log | Spend grant store (in-flight reservations: `ledger.claims.json` next to the ledger log) |
+| `LYDION_GRANT_MAX_HOURS` | `24` | Longest grant the owner can create |
+| `LYDION_GRANT_MAX_USD` | daily limit | Largest grant total (never above the hard cap) |
+| `LYDION_EQ_PARITY_BAND_PCT` | `0.5` | Parity Guard band |
+| `LYDION_EQ_MAX_TRADE_USD` / `LYDION_EQ_MAX_POSITION_USD` / `LYDION_EQ_MARKET_HOURS_ONLY` | `100` / `500` / `true` | Equity guardrails |
+| `LYDION_HTTP_TOKEN` / `LYDION_ADMIN_TOKEN` / `LYDION_HTTP_HOST` / `PORT` | (empty) / (empty) / `127.0.0.1` / `3333` | HTTP mode: agent token (16+ chars, required), owner token for approvals and the dashboard, bind address, port (`--host` / `--port` override) |
+</details>
+
+## Lydion Guard
+
+The same simulation engine, in front of your own wallet. It intercepts `eth_sendTransaction`, `eth_signTypedData` (Permit, Permit2), `personal_sign` and Sign-In with Ethereum on any site, and shows a verdict before your wallet opens. Right-click any `0x` address for a token risk score. Local, no account, no telemetry.
+
+**Install:** [Chrome Web Store](https://lydion.trade/#guard) (Chrome, Brave) · [Firefox Add-ons](https://lydion.trade/#guard). Ready-made packages are also on the [latest release](https://github.com/lydion-mcp/lydion/releases/latest).
+
+**From source:** Chrome / Brave → `chrome://extensions` → Developer mode → *Load unpacked* → the unzipped folder (or `extension/`). Firefox → `about:debugging` → *Load Temporary Add-on* → `extension/manifest.json`. Details: [extension/README.md](extension/README.md).
+
+## Security
+
+- **Report a vulnerability privately:** [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting or support@lydion.trade). Please do not open public issues for security problems.
+- **What Lydion protects, how, and its known limits:** [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Today the limits are enforced by the server; on-chain enforcement with scoped session keys is planned for 0.8.
+- **Supply chain:** actions pinned by commit SHA, Dependabot and [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/lydion-mcp/lydion). From the release after 0.7.0, `lydion-mcp` is published to npm from CI with [provenance](https://docs.npmjs.com/generating-provenance-statements), and each GitHub Release carries a CycloneDX SBOM.
+- The team never asks for seed phrases or private keys and never DMs first.
+
+## Roadmap
+
+| Phase | | Status |
+|---|---|---|
+| 1 · Genesis | MCP server, market and wallet tools | ✅ shipped |
+| 2 · Guardrails | Policy engine, risk scanner, simulation, guarded swaps, docs and playground | ✅ shipped |
+| 3 · Wallets & Payments | Agent wallet, x402 settlement, Telegram / CLI / webhook approvals, HTTP transport, ERC-4337 smart accounts, Lydion Guard | 🟡 in progress: scoped session keys on-chain, audit #1 |
+| 4 · Equity Rails | Tokenized stock quotes, Parity Guard, market hours, equity guardrails | 🟡 in progress: corporate actions, sector caps |
+| 5 · Token | $LYDN launch on Pons (Robinhood Chain) | ⏳ next |
+| 6 · Gateway Network | Hosted MCP gateways, Solana | planned |
+| 7 · Agent Economy | Agent-to-agent marketplace, SDKs | vision |
+
+## Repository
+
+```
+server/      Lydion MCP: the MCP server (Node ≥ 18, ESM, no build step)
+extension/   Lydion Guard: browser extension (Manifest V3; Chrome, Firefox)
+site/        Landing, docs, The Agent Sea and privacy policy (static, deployed to GitHub Pages)
+store/       Extension store listing kit
+docs/        Brand kit and social assets
+```
+
+The guard core (`server/src/onchain.js`) is isomorphic: the landing playground and the extension run generated copies of the same file, and `npm test` fails if they drift.
+
+## Maintainers
+
+Releases go branch → pull request → CI → merge → GitHub Release `vX.Y.Z` → [`npm-publish.yml`](.github/workflows/npm-publish.yml), which runs the full test suite and publishes `lydion-mcp` with `npm publish --provenance` (it never runs on ordinary pushes). Secrets, branch protection and the security settings to enable are in [docs/MAINTAINERS.md](docs/MAINTAINERS.md).
+
+## Community
+
+- **X:** [@LydionMCP](https://x.com/LydionMCP)
+- **Telegram:** [t.me/lydionmcp](https://t.me/lydionmcp)
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues are labelled.
+
+## License
+
+[MIT](LICENSE). Not financial advice. Lydion reduces risk but cannot remove it: always read what you sign. $LYDN launches on [Pons](https://ponsfamily.com) (Robinhood Chain); the only official contract will be the one published on lydion.trade.

@@ -1,0 +1,73 @@
+{
+  "name": "lydion-mcp",
+  "version": "0.7.1",
+  "mcpName": "io.github.lydion-mcp/lydion-mcp",
+  "description": "Open-source MCP server that gives AI agents a policy-guarded wallet: risk scans, guarded swaps, pre-sign simulation, x402 payments and human approvals via Telegram.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "lydion-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "server.json"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node scripts/sync-site.mjs --check && node ../extension/scripts/sync-core.mjs --check && node ../extension/test/poison.test.mjs && node ../extension/test/coverage.test.mjs && node test/smoke.js && node test/policy.js && node test/equities.js && node test/execution.js && node test/smart.js && node test/allowances.js && node test/grants.js && node test/grant-race.js && node test/x402.js && node test/robinhood.js && node test/console.js",
+    "sync-site": "node scripts/sync-site.mjs",
+    "inspect": "npx @modelcontextprotocol/inspector node src/index.js",
+    "test:exec": "node test/execution.js",
+    "test:policy": "node test/policy.js",
+    "test:equities": "node test/equities.js",
+    "test:smart": "node test/smart.js",
+    "test:boot": "node test/boot.js",
+    "test:allowances": "node test/allowances.js",
+    "test:grants": "node test/grants.js",
+    "test:race": "node test/grant-race.js",
+    "test:x402": "node test/x402.js",
+    "test:console": "node test/console.js",
+    "test:robinhood": "node test/robinhood.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "crypto",
+    "x402",
+    "web3",
+    "claude",
+    "defi",
+    "security",
+    "swap",
+    "simulation",
+    "transaction-simulation",
+    "wallet-security",
+    "agent-wallet",
+    "x402-client",
+    "human-in-the-loop",
+    "telegram",
+    "tokenized-stocks",
+    "rwa",
+    "xstocks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lydion-mcp/lydion.git",
+    "directory": "server"
+  },
+  "homepage": "https://github.com/lydion-mcp/lydion#readme",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "viem": "2.57.17",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "ws": "8.23.0"
+  }
+}

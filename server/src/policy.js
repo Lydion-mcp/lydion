@@ -1,0 +1,389 @@
+// Policy engine: the guardrail between an AI agent and money.
+// Enforced server-side, so nothing in a prompt can change these limits.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { CHAINS } from './data.js';
+
+const env = process.env;
+const list = (v) => (v ? v.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : []);
+// "api.example.com=5,0xabc...=20" -> { 'api.example.com': 5, '0xabc...': 20 }
+const budgets = (v) => Object.fromEntries(list(v).map((p) => {
+  const i = p.lastIndexOf('=');
+  return [p.slice(0, i).trim(), i > 0 ? Number(p.slice(i + 1)) : NaN];
+}).filter(([k, n]) => k && Number.isFinite(n) && n >= 0));
+
+export const policy = {
+  dailyLimitUsd: Number(env.LYDION_DAILY_LIMIT_USD ?? 50),
+  perTxLimitUsd: Number(env.LYDION_PER_TX_LIMIT_USD ?? 25),
+  hardCapUsd: Number(env.LYDION_HARD_CAP_USD ?? 500),
+  microAllowanceUsd: Number(env.LYDION_MICRO_ALLOWANCE_USD ?? 1),
+  maxTxPerHour: Number(env.LYDION_MAX_TX_PER_HOUR ?? 20),
+  maxMicroPerHour: Number(env.LYDION_MAX_MICRO_PER_HOUR ?? 10),
+  counterpartyLimits: budgets(env.LYDION_COUNTERPARTY_LIMITS),
+  allowlist: list(env.LYDION_ALLOWLIST),
+  denylist: list(env.LYDION_DENYLIST),
+  requireApproval: (env.LYDION_REQUIRE_APPROVAL ?? 'true') !== 'false',
+  grantMaxHours: Number(env.LYDION_GRANT_MAX_HOURS ?? 24),
+  grantMaxUsd: Number(env.LYDION_GRANT_MAX_USD ?? env.LYDION_DAILY_LIMIT_USD ?? 50),
+};
+
+// Proof ledger: an append-only JSONL file, one spend per line, each line hash-chained to the one
+// before it, so history survives day changes and any edit is caught by verifyLedger().
+// LYDION_LEDGER is the pre-0.6 daily JSON ledger: only read, once, to import today's entries.
+const ledgerFile = env.LYDION_LEDGER || path.join(os.homedir(), '.lydion-mcp', 'ledger.json');
+const logFile = env.LYDION_LEDGER_LOG || path.join(path.dirname(ledgerFile), path.basename(ledgerFile, path.extname(ledgerFile)) + '.jsonl');
+const GENESIS = '0'.repeat(64);
+const HOUR_MS = 60 * 60 * 1000;
+const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
+const round = (n) => Number(n.toFixed(6));
+
+// Canonical JSON: keys sorted, no whitespace. The hash covers every field except `hash`.
+const canonical = (v) => (v && typeof v === 'object' && !Array.isArray(v)
+  ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`
+  : JSON.stringify(v));
+const hashOf = ({ hash, ...rest }) => createHash('sha256').update(canonical(rest)).digest('hex');
+
+function readLines() {
+  try { return fs.readFileSync(logFile, 'utf8').split('\n').filter((s) => s.trim()); } catch { return []; }
+}
+
+// Cross-process lock so two writers never chain onto the same head. A stale lock (crashed writer) expires.
+function withLock(fn, lock = logFile + '.lock') {
+  fs.mkdirSync(path.dirname(lock), { recursive: true });
+  for (let i = 0; ; i++) {
+    try { fs.closeSync(fs.openSync(lock, 'wx')); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { if (Date.now() - fs.statSync(lock).mtimeMs > 5000) fs.rmSync(lock, { force: true }); } catch { /* raced */ }
+      if (i > 500) throw new Error(`ledger is locked: ${lock}`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+    }
+  }
+  try { return fn(); } finally { fs.rmSync(lock, { force: true }); }
+}
+
+// Ledger cache: every line is parsed once. Later calls read only the bytes appended since (by this
+// or another process), so evaluate() costs O(new lines). A shrunk file, a changed mtime at the same
+// size or a changed last line means the file was rewritten: start over. verifyLedger() always reads it all.
+let cache = null;
+const emptyCache = () => ({ size: 0, mtimeMs: 0, tail: Buffer.alloc(0), lines: 0, lastLine: '', valid: 0, last: null, byDay: new Map(), byGrant: new Map() });
+function ingest(c, line) {
+  c.lines++; c.lastLine = line;
+  let e = null;
+  try { e = JSON.parse(line); } catch { return; }
+  if (!e || typeof e.valueUsd !== 'number') return;
+  c.valid++; c.last = e;
+  if (!c.byDay.has(e.day)) c.byDay.set(e.day, []);
+  c.byDay.get(e.day).push(e);
+  if (e.grant) c.byGrant.set(e.grant, round((c.byGrant.get(e.grant) ?? 0) + e.valueUsd));
+}
+function readAt(fd, pos, len) { const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, pos); return b; }
+function sync() {
+  let st, fd;
+  try { st = fs.statSync(logFile); fd = fs.openSync(logFile, 'r'); } catch { return (cache = emptyCache()); }
+  try {
+    if (cache && cache.size) {
+      const tail = Buffer.from(cache.lastLine + '\n');
+      const moved = st.size < cache.size || (st.size === cache.size && st.mtimeMs !== cache.mtimeMs);
+      if (moved || !readAt(fd, cache.size - tail.length, tail.length).equals(tail)) cache = null;
+    }
+    cache ??= emptyCache();
+    if (st.size > cache.size) {
+      const buf = readAt(fd, cache.size, st.size - cache.size);
+      const end = buf.lastIndexOf(0x0a) + 1; // complete lines only; a half-written line waits
+      for (const s of buf.subarray(0, end).toString('utf8').split('\n')) if (s.trim()) ingest(cache, s);
+      cache.size += end;
+      cache.tail = readAt(fd, Math.max(0, cache.size - 64), Math.min(64, cache.size));
+    }
+    cache.mtimeMs = st.mtimeMs;
+    return cache;
+  } finally { fs.closeSync(fd); }
+}
+
+// Appends one entry as a single line. Callers hold the lock.
+function append({ at, valueUsd, counterparty, memo, grant }) {
+  const c = sync();
+  const last = c.lines ? JSON.parse(c.lastLine) : null;
+  const entry = { seq: (last?.seq ?? 0) + 1, at, day: dayOf(at), valueUsd, counterparty: String(counterparty || '').toLowerCase(), memo: memo ?? '', ...(grant && { grant: String(grant) }), prev: last?.hash ?? GENESIS };
+  entry.hash = hashOf(entry);
+  fs.appendFileSync(logFile, JSON.stringify(entry) + '\n');
+  sync();
+  return entry;
+}
+
+// Today's entries from a pre-0.6 ledger.json, imported once into an empty log.
+function legacyEntries() {
+  try {
+    const old = JSON.parse(fs.readFileSync(ledgerFile, 'utf8'));
+    return old?.day === dayOf(Date.now()) && Array.isArray(old.entries) ? old.entries : [];
+  } catch { return []; }
+}
+function importLegacy() {
+  for (const e of legacyEntries()) append({ at: e.at, valueUsd: Number(e.valueUsd) || 0, counterparty: e.counterparty, memo: e.memo });
+}
+
+function readLog() {
+  if (!sync().lines && legacyEntries().length) withLock(() => { if (!sync().lines) importLegacy(); });
+  return sync();
+}
+
+// Totals for the UTC day of `now`, per counterparty, and the rolling 60-minute window ending at `now`.
+function stateAt(c, now) {
+  const t = new Date(now).getTime(), day = dayOf(t);
+  const today = c.byDay.get(day) ?? [];
+  const byCounterparty = {};
+  for (const e of today) if (e.counterparty) byCounterparty[e.counterparty] = round((byCounterparty[e.counterparty] ?? 0) + e.valueUsd);
+  const hour = [...new Set([dayOf(t - HOUR_MS), day])].flatMap((d) => c.byDay.get(d) ?? [])
+    .filter((e) => { const at = Date.parse(e.at); return at > t - HOUR_MS && at <= t; });
+  return {
+    day, today, byCounterparty,
+    spentUsd: round(today.reduce((a, e) => a + e.valueUsd, 0)),
+    lastHour: { transactions: hour.length, microPayments: hour.filter((e) => e.valueUsd <= policy.microAllowanceUsd).length },
+  };
+}
+
+/**
+ * Evaluate a proposed spend. `now` (Date or ms) is injectable for tests. `grants: false` ignores spend
+ * grants (equity buys). `grantScope` narrows which grants may cover the spend: swaps pass
+ * swapGrantScope(chain, sellToken), so only a grant for that exact scope matches, while limits, budgets
+ * and lists still apply to the counterparty ("kyberswap"). When a grant covers the spend, `grant` is its
+ * id and `coveredReasons` what it waived.
+ * @returns {{decision: 'allow'|'needs_approval'|'deny', reasons: string[], remainingTodayUsd: number, counterparty: string, lastHour: {transactions: number, microPayments: number}, grantScope?: string, grant?: string, coveredReasons?: string[]}}
+ */
+export function evaluate({ valueUsd, recipient = '', merchant = '', flagged = false, grants = true, grantScope = '', now = Date.now() }) {
+  const c = readLog();
+  const l = stateAt(c, now);
+  const remaining = Math.max(0, policy.dailyLimitUsd - l.spentUsd);
+  const who = (merchant || recipient).toLowerCase();
+  const reasons = [];
+  let decision = 'allow';
+  const deny = (r) => { decision = 'deny'; reasons.push(r); };
+  const ask = (r) => { if (decision !== 'deny') decision = 'needs_approval'; reasons.push(r); };
+
+  if (!(valueUsd >= 0)) deny('value must be a non-negative number');
+  if (flagged) deny('counterparty is flagged as malicious');
+  if (who && policy.denylist.includes(who)) deny(`${who} is on the denylist`);
+  if (valueUsd > policy.hardCapUsd) deny(`exceeds hard cap of $${policy.hardCapUsd}`);
+  if (policy.allowlist.length && who && !policy.allowlist.includes(who) && valueUsd > policy.microAllowanceUsd) {
+    deny(`${who} is not on the allowlist`);
+  }
+  if (decision !== 'deny') {
+    const micro = valueUsd <= policy.microAllowanceUsd;
+    const microOk = micro && l.spentUsd + valueUsd <= policy.dailyLimitUsd;
+    // velocity: a loop of small spends surfaces to a human instead of quietly draining the budget
+    if (micro && l.lastHour.microPayments >= policy.maxMicroPerHour) ask(`more than ${policy.maxMicroPerHour} micro-payments in the last hour`);
+    if (l.lastHour.transactions >= policy.maxTxPerHour) ask(`more than ${policy.maxTxPerHour} transactions in the last hour`);
+    const cap = who ? policy.counterpartyLimits[who] : undefined;
+    const spentWho = l.byCounterparty[who] ?? 0;
+    if (cap != null && spentWho + valueUsd > cap) ask(`above daily budget for ${who} ($${spentWho.toFixed(2)} of $${cap})`);
+    if (microOk && decision === 'allow') {
+      reasons.push(`within micro-payment allowance ($${policy.microAllowanceUsd})`);
+    } else if (!microOk) {
+      if (valueUsd > policy.perTxLimitUsd) ask(`above per-transaction limit of $${policy.perTxLimitUsd}`);
+      if (valueUsd > remaining) ask(`above remaining daily budget ($${remaining.toFixed(2)} of $${policy.dailyLimitUsd})`);
+      if (decision === 'allow' && policy.requireApproval && valueUsd > policy.microAllowanceUsd) ask('owner requires approval for non-micro spends');
+    }
+  }
+  if (decision === 'allow' && !reasons.length) reasons.push('within all limits');
+  const scope = String(grantScope || '').toLowerCase();
+  const base = { remainingTodayUsd: Number(remaining.toFixed(2)), counterparty: who, lastHour: l.lastHour, ...(scope && { grantScope: scope }) };
+  // deny is sticky above, so needs_approval here only ever carries approval-type reasons
+  // (per-tx limit, daily budget, owner approval, velocity, counterparty budget): those a grant may waive
+  const g = decision === 'needs_approval' && grants && who && valueUsd > 0 ? matchGrant(c, scope || (SWAP_SCOPE_RE.test(who) ? '' : who), valueUsd, now) : null;
+  if (g) return { decision: 'allow', reasons: [`covered by grant ${g.id} ($${g.remainingUsd.toFixed(2)} of $${g.maxUsdTotal} left, expires ${g.expiresAt.slice(0, 16).replace('T', ' ')} UTC)`], coveredReasons: reasons, grant: g.id, ...base };
+  return { decision, reasons, ...base };
+}
+
+/**
+ * Append a spend to the proof ledger. `counterparty` is the merchant or recipient the policy evaluated.
+ * A spend under a grant passes the `claim` id claimGrant() returned: the entry is appended and the claim
+ * released under the same ledger lock, so the grant's room is never counted twice or not at all.
+ */
+export function record({ valueUsd, counterparty = '', memo, grant, claim, now = Date.now() }) {
+  const at = new Date(now).toISOString();
+  return withLock(() => {
+    if (!sync().lines) importLegacy();
+    const entry = append({ at, valueUsd: Number(valueUsd) || 0, counterparty, memo, grant });
+    if (grant) dropClaim((x) => (claim ? x.id === claim : x.grant === grant && x.pid === process.pid));
+    return entry;
+  });
+}
+
+/**
+ * Recompute the hash chain. Any edited, removed, reordered or inserted line breaks it.
+ * @returns {{ok: boolean, entries: number, firstBadSeq?: number, error?: string, head: string, file: string}} head = hash of the last valid entry
+ */
+export function verifyLedger() {
+  const lines = readLines();
+  let prev = GENESIS;
+  for (let i = 0; i < lines.length; i++) {
+    let e = null;
+    try { e = JSON.parse(lines[i]); } catch { /* reported below */ }
+    const why = !e || typeof e !== 'object' ? 'line is not valid JSON'
+      : e.seq !== i + 1 ? `expected seq ${i + 1}, found ${e.seq}`
+      : e.prev !== prev ? 'prev does not match the hash of the previous entry'
+      : e.hash !== hashOf(e) ? 'hash does not match the entry'
+      : null;
+    if (why) return { ok: false, entries: lines.length, firstBadSeq: i + 1, error: why, head: prev, file: logFile };
+    prev = e.hash;
+  }
+  return { ok: true, entries: lines.length, head: prev, file: logFile };
+}
+
+/** Spend today (UTC day), per-day totals for the last `days` days (max 30), current hour counts and the active policy. */
+export function report({ days = 1, now = Date.now() } = {}) {
+  const c = readLog();
+  const l = stateAt(c, now);
+  const n = Math.min(30, Math.max(1, Math.floor(days) || 1));
+  const history = Array.from({ length: n }, (_, i) => {
+    const day = dayOf(new Date(now).getTime() - i * 24 * HOUR_MS);
+    const es = c.byDay.get(day) ?? [];
+    return { day, spentUsd: round(es.reduce((a, e) => a + e.valueUsd, 0)), transactions: es.length };
+  });
+  const counterparties = Object.fromEntries(Object.entries(l.byCounterparty).map(([k, v]) => [k, { spentUsd: v, ...(policy.counterpartyLimits[k] != null && { limitUsd: policy.counterpartyLimits[k] }) }]));
+  return {
+    day: l.day, spentUsd: l.spentUsd, remainingUsd: Math.max(0, policy.dailyLimitUsd - l.spentUsd),
+    entries: l.today.map(({ seq, at, valueUsd, counterparty, memo, grant }) => ({ seq, at, valueUsd, counterparty, memo, grant })),
+    counterparties,
+    lastHour: { ...l.lastHour, maxTransactions: policy.maxTxPerHour, maxMicroPayments: policy.maxMicroPerHour },
+    history,
+    ledger: { file: logFile, entries: c.valid, head: c.last?.hash ?? GENESIS },
+    grants: listGrants({ now }).filter((g) => g.status === 'active'),
+    policy,
+  };
+}
+
+/* ---------------- spend grants ---------------- */
+// A grant is the owner's time-boxed pre-approval: "up to $X to counterparty Y until T". It can only turn
+// needs_approval into allow, never override a deny. Only the owner creates grants (Telegram button, CLI);
+// no MCP tool writes this file. Usage is summed from ledger entries carrying the grant id, so it cannot
+// drift from the proof ledger.
+const grantsFile = env.LYDION_GRANTS || path.join(path.dirname(logFile), 'grants.json');
+const COUNTERPARTY_RE = /^(0x[0-9a-f]{40}|[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?)$/;
+// Swap grants are scoped to one sold token on one chain: "kyberswap:<chain>:<sellTokenAddress>" (native
+// coin = 0xeeee…eeee). A bare "kyberswap" grant (0.7.0 and earlier) covered every swap: it can no longer
+// be created and no longer covers anything (listed with status "unscoped" until it expires).
+const SWAP_SCOPE_RE = /^kyberswap:([a-z0-9-]+):(0x[0-9a-f]{40})$/;
+const UNSCOPED = new Set(['kyberswap']);
+/** Grant scope for a KyberSwap swap selling `sellToken` (address, or the 0xeeee… native placeholder) on `chain`. */
+export const swapGrantScope = (chain, sellToken) => `kyberswap:${String(chain).toLowerCase()}:${String(sellToken).toLowerCase()}`;
+const scopeOf = (counterparty) => {
+  const m = SWAP_SCOPE_RE.exec(counterparty);
+  if (m) return { kind: 'swap', chain: m[1], sellToken: m[2] };
+  return UNSCOPED.has(counterparty) ? { kind: 'unscoped_swap' } : { kind: 'counterparty' };
+};
+const readGrants = () => { try { const d = JSON.parse(fs.readFileSync(grantsFile, 'utf8')); return Array.isArray(d.grants) ? d.grants : []; } catch { return []; } };
+function writeGrants(grants) {
+  const tmp = `${grantsFile}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify({ grants }, null, 2));
+  fs.renameSync(tmp, grantsFile);
+}
+// In-flight spends under a grant: claimed by the executor right before signing, released by record()
+// (or releaseClaim() when the spend fails). Claims live in a file next to the ledger and are only written
+// under the ledger lock, so two processes sharing one ledger (stdio + HTTP) cannot both reserve the last
+// of a grant's room. A claim never released lapses after 10 min.
+const claimsFile = path.join(path.dirname(logFile), path.basename(logFile, path.extname(logFile)) + '.claims.json');
+const CLAIM_MS = 10 * 60 * 1000;
+function readClaims(live = Date.now()) {
+  try { const d = JSON.parse(fs.readFileSync(claimsFile, 'utf8')); return Array.isArray(d.claims) ? d.claims.filter((x) => x && x.until > live) : []; } catch { return []; }
+}
+// Callers hold the ledger lock. Expired claims are pruned on every write.
+function writeClaims(claims) { fs.writeFileSync(claimsFile, JSON.stringify({ claims })); }
+function dropClaim(pred) {
+  const kept = readClaims();
+  const i = kept.findIndex(pred);
+  if (i >= 0) kept.splice(i, 1);
+  if (i >= 0 || fs.existsSync(claimsFile)) writeClaims(kept);
+  return i >= 0;
+}
+
+function grantView(g, c, now, claims = readClaims()) {
+  const t = new Date(now).getTime();
+  const spentUsd = c.byGrant.get(g.id) ?? 0;
+  const remainingUsd = Math.max(0, round(g.maxUsdTotal - spentUsd - claims.filter((x) => x.grant === g.id).reduce((a, x) => a + x.usd, 0)));
+  const scope = scopeOf(g.counterparty);
+  const status = g.revokedAt ? 'revoked' : t >= Date.parse(g.expiresAt) ? 'expired' : scope.kind === 'unscoped_swap' ? 'unscoped' : remainingUsd <= 0 ? 'used_up' : 'active';
+  return { ...g, maxUsdPerTx: g.maxUsdPerTx ?? null, scope, spentUsd, remainingUsd, status };
+}
+function matchGrant(c, key, valueUsd, now) {
+  if (!key || UNSCOPED.has(key)) return null; // a swap evaluated without its scope is never covered by a grant
+  const claims = readClaims();
+  return readGrants().map((g) => grantView(g, c, now, claims))
+    .filter((g) => g.status === 'active' && g.counterparty === key && g.remainingUsd >= valueUsd && (g.maxUsdPerTx == null || valueUsd <= g.maxUsdPerTx))
+    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt))[0] ?? null;
+}
+
+/**
+ * Re-checks a grant right before signing and reserves `valueUsd` of its room. The check and the reservation
+ * happen under the cross-process ledger lock, against the ledger and every process's open claims.
+ * @returns {string|false} a claim id to pass to record() (or releaseClaim()), or false if the grant no longer covers it
+ */
+export function claimGrant(id, valueUsd, now = Date.now()) {
+  const g = readGrants().find((x) => x.id === id);
+  if (!g || !(valueUsd > 0)) return false;
+  return withLock(() => {
+    if (!sync().lines) importLegacy();
+    const claims = readClaims();
+    const v = grantView(g, sync(), now, claims);
+    if (v.status !== 'active' || v.remainingUsd < valueUsd || (v.maxUsdPerTx != null && valueUsd > v.maxUsdPerTx)) return false;
+    const claim = { id: 'C' + randomBytes(6).toString('hex'), grant: id, usd: Number(valueUsd), pid: process.pid, until: Date.now() + CLAIM_MS };
+    writeClaims([...claims, claim]);
+    return claim.id;
+  });
+}
+
+/** Releases the claim of a spend that did not happen (failed payment or swap). True if it was still open. */
+export function releaseClaim(claim) {
+  if (!claim) return false;
+  return withLock(() => dropClaim((x) => x.id === claim));
+}
+
+/**
+ * Owner-only: create a grant. Never exposed as an MCP tool.
+ * Limits: hours <= LYDION_GRANT_MAX_HOURS, maxUsdTotal <= LYDION_GRANT_MAX_USD (and the hard cap).
+ */
+export function createGrant({ counterparty, maxUsdTotal, maxUsdPerTx, hours, createdVia = 'owner', now = Date.now() }) {
+  const who = String(counterparty || '').trim().toLowerCase();
+  const total = Number(maxUsdTotal), perTx = maxUsdPerTx == null ? null : Number(maxUsdPerTx), h = Number(hours);
+  const maxUsd = Math.min(policy.grantMaxUsd, policy.hardCapUsd);
+  if (UNSCOPED.has(who)) throw new Error('swap grants are scoped to the sold token: use kyberswap:<chain>:<sellTokenAddress> (0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee for the native coin)');
+  const swap = SWAP_SCOPE_RE.exec(who);
+  if (swap && !CHAINS[swap[1]]) throw new Error(`unknown chain "${swap[1]}" in swap grant scope`);
+  if (!swap && !COUNTERPARTY_RE.test(who)) throw new Error(`counterparty must be a merchant host, a 0x address or kyberswap:<chain>:<sellTokenAddress>, got "${counterparty}"`);
+  if (policy.denylist.includes(who) || (swap && policy.denylist.includes('kyberswap'))) throw new Error(`${swap ? 'kyberswap' : who} is on the denylist`);
+  if (!(total > 0)) throw new Error('grant amount must be a positive USD value');
+  if (total > maxUsd) throw new Error(`grant amount $${total} is above LYDION_GRANT_MAX_USD ($${maxUsd})`);
+  if (perTx != null && !(perTx > 0 && perTx <= total)) throw new Error('per-transaction cap must be positive and at most the grant amount');
+  if (!(h > 0)) throw new Error('grant duration must be a positive number of hours');
+  if (h > policy.grantMaxHours) throw new Error(`grant duration ${h}h is above LYDION_GRANT_MAX_HOURS (${policy.grantMaxHours}h)`);
+  const t = new Date(now).getTime();
+  const g = { id: 'G' + randomBytes(3).toString('hex').toUpperCase(), counterparty: who, maxUsdTotal: round(total), ...(perTx != null && { maxUsdPerTx: round(perTx) }), expiresAt: new Date(t + h * HOUR_MS).toISOString(), createdAt: new Date(t).toISOString(), createdVia: String(createdVia) };
+  withLock(() => writeGrants([...readGrants().filter((x) => t - Date.parse(x.expiresAt) < 7 * 24 * HOUR_MS), g]), grantsFile + '.lock');
+  return grantView(g, readLog(), now);
+}
+
+/** Owner-only: revoke a grant. Spends already recorded under it stay in the ledger. */
+export function revokeGrant(id, by = 'owner', now = Date.now()) {
+  const key = String(id).trim().toUpperCase();
+  return withLock(() => {
+    const all = readGrants();
+    const g = all.find((x) => x.id === key);
+    if (!g) throw new Error(`no grant with id ${id}`);
+    if (g.revokedAt) throw new Error(`grant ${g.id} is already revoked`);
+    Object.assign(g, { revokedAt: new Date(now).toISOString(), revokedBy: String(by) });
+    writeGrants(all);
+    return grantView(g, readLog(), now);
+  }, grantsFile + '.lock');
+}
+
+/**
+ * Active grants, plus those that expired, ran out or were revoked in the last `sinceHours` hours, and
+ * pre-0.7.1 unscoped swap grants until they expire. Newest first. `scope` says what each grant covers.
+ */
+export function listGrants({ now = Date.now(), sinceHours = 24 } = {}) {
+  const c = readLog(), t = new Date(now).getTime(), claims = readClaims();
+  return readGrants().map((g) => grantView(g, c, now, claims))
+    .filter((g) => g.status === 'active' || g.status === 'unscoped' || t - Math.min(t, Date.parse(g.revokedAt ?? g.expiresAt)) < sinceHours * HOUR_MS)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
