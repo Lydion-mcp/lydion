@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/readme-hero.png" alt="Lydion: give your agents lydion, not a private key" width="100%" />
+  <img src=".github/assets/readme-hero.png" alt="Lydion: test every agent spend before it signs" width="100%" />
 </p>
 
 <p align="center">
@@ -117,6 +117,28 @@ node server/src/index.js revoke-grant G3F9A1C
 ```
 
 Grants only lift approval prompts (per-tx limit, daily budget, owner approval, velocity, counterparty budget). They never override a deny (hard cap, denylist, flagged counterparty, allowlist miss) and never cover tokenized-stock buys. Swap grants made before 0.7.1 (plain `kyberswap`, every swap) no longer cover anything: they show as `unscoped` until they expire.
+
+## Check the spend gate yourself
+
+One command starts the real server over stdio, like Claude Desktop would, and asks it to judge four spends against a $50/day, $25/tx, $500 hard-cap policy. No wallet, no network, nothing is signed.
+
+```bash
+git clone https://github.com/lydion-mcp/lydion && cd lydion/server && npm ci
+npm run gate-demo
+```
+
+```
+✓ $10 to uniswap (allowlisted, under every limit)
+    decision: allow · within all limits
+✓ $40 to uniswap (over the $25 per-transaction limit)
+    decision: needs_approval · above per-transaction limit of $25
+✓ $10 to randomdex (not on the allowlist)
+    decision: deny · randomdex is not on the allowlist
+✓ $900 to uniswap (over the $500 hard cap)
+    decision: deny · exceeds hard cap of $500
+```
+
+[CI](https://github.com/lydion-mcp/lydion/actions/workflows/ci.yml) runs this demo and the offline limit, approval, grant and execution tests (mocked chain) on every push, so the output is public in the Actions log.
 
 ## See it
 

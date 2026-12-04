@@ -43,6 +43,19 @@ jobs:
           node extension/test/coverage.test.mjs
       - name: Site stats summary test (offline)
         run: node --test deploy/lydion-web/test/stats-summary.test.mjs
+      - name: Spend gate demo (real server over stdio, offline)
+        working-directory: server
+        run: node scripts/gate-demo.mjs
+      - name: Spend limit, approval and execution tests (offline, mocked chain)
+        working-directory: server
+        run: |
+          node test/policy.js
+          node test/grants.js
+          node test/grant-race.js
+          node test/allowances.js
+          node test/execution.js
+          node test/smart.js
+          node test/x402.js
       - name: Boot test (offline)
         working-directory: server
         run: node test/boot.js

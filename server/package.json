@@ -28,7 +28,8 @@
     "test:race": "node test/grant-race.js",
     "test:x402": "node test/x402.js",
     "test:console": "node test/console.js",
-    "test:robinhood": "node test/robinhood.js"
+    "test:robinhood": "node test/robinhood.js",
+    "gate-demo": "node scripts/gate-demo.mjs"
   },
   "keywords": [
     "mcp",
