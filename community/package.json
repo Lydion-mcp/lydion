@@ -9,7 +9,7 @@
     "test": "node rewards/test/rewards.test.mjs"
   },
   "dependencies": {
-    "viem": "2.57.17"
+    "viem": "2.58.8"
   },
   "overrides": {
     "ws": "8.23.0"
