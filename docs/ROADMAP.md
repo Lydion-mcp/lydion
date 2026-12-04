@@ -10,7 +10,7 @@ Last updated 2026-12-03. This page gives order, not dates: "Now" is being built,
 
 | Area | State |
 |---|---|
-| Lydion MCP | 0.7.0 live on npm (`npx -y lydion-mcp`); the 0.7.1 fixes are in the repository and go to npm with the next release |
+| Lydion MCP | 0.7.2 live on npm (`npx -y lydion-mcp`), with the 0.7.1 fixes and Robinhood Chain read support |
 | Lydion Guard | 0.3 in the code; the store update is pending |
 | Robinhood Chain | Read support in the server, merged to `main` |
 | Trust baseline | Private vulnerability reporting, a public threat model, OpenSSF Scorecard, provenance publishing, Dependabot |

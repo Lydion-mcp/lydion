@@ -884,10 +884,10 @@ npx lydion-mcp revoke-grant G7C21E0</code></pre></div>
 <pre><code>LYDION_HTTP_TOKEN=$(openssl rand -hex 24) \
 LYDION_ADMIN_TOKEN=$(openssl rand -hex 24) \
 npx lydion-mcp http --port 3333
-<span class="c"># [lydion-mcp] v0.7.1 ready over http://127.0.0.1:3333/mcp · wallet 0xB6c6…445a · execution base-sepolia</span></code></pre></div>
+<span class="c"># [lydion-mcp] v0.7.2 ready over http://127.0.0.1:3333/mcp · wallet 0xB6c6…445a · execution base-sepolia</span></code></pre></div>
         <table class="params"><thead><tr><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr></thead><tbody>
           <tr><td><code>POST /mcp</code></td><td>Bearer <code>LYDION_HTTP_TOKEN</code></td><td>MCP JSON-RPC (Streamable HTTP). Other methods return 405</td></tr>
-          <tr><td><code>GET /health</code></td><td>none</td><td><code>{ "ok": true, "name": "lydion-mcp", "version": "0.7.1" }</code></td></tr>
+          <tr><td><code>GET /health</code></td><td>none</td><td><code>{ "ok": true, "name": "lydion-mcp", "version": "0.7.2" }</code></td></tr>
           <tr><td><code>GET /approvals</code></td><td>Bearer <code>LYDION_ADMIN_TOKEN</code></td><td>Recent approval requests</td></tr>
           <tr><td><code>POST /approvals/&lt;id&gt;/approve</code> · <code>/deny</code></td><td>Bearer <code>LYDION_ADMIN_TOKEN</code></td><td>Owner decision</td></tr></tbody></table>
         <ul>
