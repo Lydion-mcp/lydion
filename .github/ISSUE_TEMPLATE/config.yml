@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Telegram community
-    url: https://t.me/lydionmcp
-    about: Questions, help and ideas
+  - name: Questions and ideas
+    url: https://github.com/lydion-mcp/lydion/discussions
+    about: Ask in GitHub Discussions
   - name: Report a vulnerability (private)
     url: https://github.com/lydion-mcp/lydion/security/advisories/new
     about: Security problems go here, never in a public issue. Or email support@lydion.run. See SECURITY.md.

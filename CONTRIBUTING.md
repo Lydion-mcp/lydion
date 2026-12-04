@@ -46,7 +46,7 @@ Run the site locally: `npx serve site` and open the printed URL.
 | Equity Rails | `server/src/equities.js` |
 | Browser extension | `extension/` |
 | Holder rewards, payout runner, contest | `community/` |
-| Landing, docs, The Agent Sea | `site/` |
+| Landing, docs, rewards | `site/` |
 
 `server/src/onchain.js` is copied into `site/js/onchain.js` and `extension/lib/onchain.js`. After editing it, run:
 
@@ -82,6 +82,6 @@ CI fails if the copies drift.
 
 ## Community
 
-Questions and ideas: [Telegram](https://t.me/lydionmcp) · [X](https://x.com/LydionMCP) · [Issues](https://github.com/lydion-mcp/lydion/issues)
+Questions and ideas: [X](https://x.com/LydionMCP) · [Issues](https://github.com/lydion-mcp/lydion/issues)
 
 By contributing you agree that your contributions are licensed under the MIT License and that you follow the [Code of Conduct](CODE_OF_CONDUCT.md).

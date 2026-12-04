@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261204d" />
-  <link rel="stylesheet" href="lydion.css?v=20261204d" />
+  <link rel="stylesheet" href="styles.css?v=20261204e" />
+  <link rel="stylesheet" href="lydion.css?v=20261204e" />
   <script type="importmap">
     { "imports": { "three": "./assets/three.module.min.js" } }
   </script>
@@ -32,7 +32,7 @@
   <meta name="twitter:image" content="https://lydion.run/assets/og-image.png" />
   <meta name="twitter:image:alt" content="Lydion: test every agent spend before it signs. MCP server, Lydion Guard, open source." />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lydion.run/#org","name":"Lydion","url":"https://lydion.run/","logo":"https://lydion.run/assets/favicon.svg","email":"support@lydion.run","sameAs":["https://github.com/lydion-mcp/lydion","https://x.com/LydionMCP","https://t.me/lydionmcp"]},{"@type":"WebSite","@id":"https://lydion.run/#website","name":"Lydion","url":"https://lydion.run/","inLanguage":"en","publisher":{"@id":"https://lydion.run/#org"}},{"@type":"SoftwareApplication","@id":"https://lydion.run/#mcp","name":"Lydion MCP","alternateName":"lydion-mcp","description":"Open-source Model Context Protocol server that gives AI agents a policy-guarded wallet: risk scans, guarded swaps, pre-sign simulation, x402 payments and human approvals via Telegram.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux (Node.js 18.17 or later)","softwareVersion":"0.7.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/lydion-mcp/lydion","url":"https://lydion.run/","author":{"@id":"https://lydion.run/#org"}},{"@type":"SoftwareApplication","@id":"https://lydion.run/#guard","name":"Lydion Guard","description":"Browser extension that simulates transactions and decodes permit signatures before your wallet opens. Local, open source, no account.","applicationCategory":"SecurityApplication","applicationSubCategory":"Browser extension","operatingSystem":"Chrome, Firefox","softwareVersion":"0.3.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"installUrl":["#guard","#guard"],"url":"https://lydion.run/#guard","author":{"@id":"https://lydion.run/#org"}}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://lydion.run/#org","name":"Lydion","url":"https://lydion.run/","logo":"https://lydion.run/assets/favicon.svg","email":"support@lydion.run","sameAs":["https://github.com/lydion-mcp/lydion","https://x.com/LydionMCP"]},{"@type":"WebSite","@id":"https://lydion.run/#website","name":"Lydion","url":"https://lydion.run/","inLanguage":"en","publisher":{"@id":"https://lydion.run/#org"}},{"@type":"SoftwareApplication","@id":"https://lydion.run/#mcp","name":"Lydion MCP","alternateName":"lydion-mcp","description":"Open-source Model Context Protocol server that gives AI agents a policy-guarded wallet: risk scans, guarded swaps, pre-sign simulation, x402 payments and human approvals via Telegram.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux (Node.js 18.17 or later)","softwareVersion":"0.7.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/lydion-mcp/lydion","url":"https://lydion.run/","author":{"@id":"https://lydion.run/#org"}},{"@type":"SoftwareApplication","@id":"https://lydion.run/#guard","name":"Lydion Guard","description":"Browser extension that simulates transactions and decodes permit signatures before your wallet opens. Local, open source, no account.","applicationCategory":"SecurityApplication","applicationSubCategory":"Browser extension","operatingSystem":"Chrome, Firefox","softwareVersion":"0.3.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"installUrl":["#guard","#guard"],"url":"https://lydion.run/#guard","author":{"@id":"https://lydion.run/#org"}}]}
   </script>
 </head>
 <body>
@@ -50,7 +50,6 @@
         <a href="#protocol">Protocol</a>
         <a href="#playground">Playground</a>
         <a href="#guard">Extension</a>
-        <a href="sea.html" class="nav-sea">Sim <i class="nav-live" aria-hidden="true"></i></a>
         <a href="#token">Token</a>
         <a href="rewards.html">Rewards</a><a href="leaderboard.html">Leaderboard</a>
         <a href="#roadmap">Roadmap</a>
@@ -66,7 +65,7 @@
       </div>
     </div>
     <div class="mobile-menu" id="mobileMenu">
-      <a href="#top">Home</a><a href="#protocol">Protocol</a><a href="#playground">Playground</a><a href="#guard">Extension</a><a href="sea.html" class="nav-sea">The Agent Sim <i class="nav-live" aria-hidden="true"></i></a><a href="#token">Token</a><a href="rewards.html">Rewards</a><a href="leaderboard.html">Leaderboard</a><a href="#roadmap">Roadmap</a><a href="#news">Updates</a><a href="docs.html">Docs</a>
+      <a href="#top">Home</a><a href="#protocol">Protocol</a><a href="#playground">Playground</a><a href="#guard">Extension</a><a href="#token">Token</a><a href="rewards.html">Rewards</a><a href="leaderboard.html">Leaderboard</a><a href="#roadmap">Roadmap</a><a href="#news">Updates</a><a href="docs.html">Docs</a>
       <a href="#install" class="btn btn--gold">Get started ↗</a>
     </div>
   </header>
@@ -765,10 +764,6 @@
             <span class="crew__ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.5l11.2 14.5Z"/></svg></span>
             <b>X</b><em>@LydionMCP</em><p>Releases, threads and the agent economy, as it happens.</p><span class="crew__go">Follow ↗</span>
           </a>
-          <a class="crew__card reveal" href="https://t.me/lydionmcp" target="_blank" rel="noopener">
-            <span class="crew__ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.2 1.7 11.7c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.5 1.2Z"/></svg></span>
-            <b>Telegram</b><em>t.me/lydionmcp</em><p>Announcements, support and builders' chat.</p><span class="crew__go">Join ↗</span>
-          </a>
           <a class="crew__card reveal" href="https://github.com/lydion-mcp/lydion" target="_blank" rel="noopener">
             <span class="crew__ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span>
             <b>GitHub</b><em>lydion-mcp/lydion</em><p>MIT source: MCP server, Lydion Guard and this site. Stars welcome.</p><span class="crew__go">Star ↗</span>
@@ -790,21 +785,19 @@
             <p class="follow__lbl">Follow the build</p>
             <div class="follow__links">
               <a href="https://x.com/LydionMCP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.5l11.2 14.5Z"/></svg><span>X</span></a>
-              <a href="https://t.me/lydionmcp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.2 1.7 11.7c-1-.3-1-1 .2-1.5l18.5-7.1c.9-.3 1.6.2 1.5 1.2Z"/></svg><span>Telegram</span></a>
               <a href="https://github.com/lydion-mcp/lydion" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
             </div>
           </div>
         </div>
-        <div class="fbox"><h3>Quick links</h3><a href="#top">Home</a><a href="#protocol">Protocol</a><a href="#playground">Playground</a><a href="#guard">Extension</a><a href="sea.html">The Agent Sim</a><a href="#tools">Tools</a><a href="#token">Token</a><a href="rewards.html">Rewards</a><a href="leaderboard.html">Leaderboard</a><a href="#roadmap">Roadmap</a></div>
+        <div class="fbox"><h3>Quick links</h3><a href="#top">Home</a><a href="#protocol">Protocol</a><a href="#playground">Playground</a><a href="#guard">Extension</a><a href="#tools">Tools</a><a href="#token">Token</a><a href="rewards.html">Rewards</a><a href="leaderboard.html">Leaderboard</a><a href="#roadmap">Roadmap</a></div>
         <div class="fbox"><h3>Developers</h3><a href="docs.html">Documentation</a><a href="https://github.com/lydion-mcp/lydion" target="_blank" rel="noopener">GitHub</a><a href="docs.html#quickstart">Quickstart</a><a href="docs.html#tools">Tool reference</a><a href="docs.html#guard">Extension docs</a><a href="#terminal">Scripted demo</a></div>
-        <div class="fbox"><h3>Support</h3><a href="mailto:support@lydion.run">support@lydion.run</a><a href="https://t.me/lydionmcp" target="_blank" rel="noopener">Telegram</a><a href="https://x.com/LydionMCP" target="_blank" rel="noopener">X (Twitter)</a><a href="docs.html#faq">FAQ</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/lydion-mcp/lydion/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
+        <div class="fbox"><h3>Support</h3><a href="mailto:support@lydion.run">support@lydion.run</a><a href="https://x.com/LydionMCP" target="_blank" rel="noopener">X (Twitter)</a><a href="docs.html#faq">FAQ</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/lydion-mcp/lydion/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
       </div>
       <div class="footer__bottom">
         <div class="fbox fbox--row"><span>Lydion ©2026. Open source, MIT. Not financial advice.</span></div>
         <div class="fbox fbox--row socials">
           <a href="https://x.com/LydionMCP" aria-label="X" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.5l11.2 14.5Z" fill="currentColor"/></svg></a>
           <a href="https://github.com/lydion-mcp/lydion" aria-label="GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-          <a href="https://t.me/lydionmcp" aria-label="Telegram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2l-11 6.9-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z"/></svg></a>
         </div>
       </div>
     </div>

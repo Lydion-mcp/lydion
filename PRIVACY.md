@@ -70,4 +70,4 @@ This data is used only to run contests and seasons: checking eligibility, counti
 The extension, the MCP server, the community bot and this website are open source under the MIT license, so every statement on this page can be checked in the code.
 
 ## 6. Changes and contact
-If this policy changes, we will update this page and the date above. Questions: support@lydion.run, [Telegram](https://t.me/lydionmcp), [X](https://x.com/LydionMCP) or an [issue on GitHub](https://github.com/lydion-mcp/lydion/issues).
+If this policy changes, we will update this page and the date above. Questions: support@lydion.run, [X](https://x.com/LydionMCP) or an [issue on GitHub](https://github.com/lydion-mcp/lydion/issues).

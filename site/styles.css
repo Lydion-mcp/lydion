@@ -1405,7 +1405,7 @@ a.gd-store--live:hover { border-color: rgba(33, 211, 107, 0.8); background: rgba
 }
 
 /* ---------- community ---------- */
-.crew { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .crew__card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 28px 26px 24px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--card), var(--bg)); transition: border-color 0.4s, transform 0.5s var(--ease), box-shadow 0.4s; overflow: hidden; }
 .crew__card::after { content: ""; position: absolute; inset: auto -30% -60% -30%; height: 80%; background: radial-gradient(50% 50% at 50% 50%, rgba(235, 156, 92, 0.16), transparent 70%); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
 .crew__card:hover { border-color: rgba(235, 156, 92, 0.45); transform: translateY(-4px); box-shadow: 0 30px 70px -40px rgba(235, 156, 92, 0.45); }

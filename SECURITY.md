@@ -102,7 +102,7 @@ Scammers impersonate crypto projects. Our rules are simple:
 - **We will never ask for your seed phrase, private key or wallet password.** Not in a DM, not by email, not in a "support form", not "to verify" anything. Anyone who asks is a scammer.
 - **We never DM first.** No Lydion team member will message you first on Telegram, X, Discord or anywhere else to offer help, an airdrop, a "reward claim" or a security fix. If someone does, it is not us.
 - We never ask you to connect your wallet to a site to "fix", "sync", "validate" or "claim" anything. Rewards are paid as plain token transfers to your address; you never need to sign anything to receive them.
-- Official channels: this repository, [lydion.run](https://lydion.run), [support@lydion.run](mailto:support@lydion.run), Telegram [t.me/lydionmcp](https://t.me/lydionmcp) and X [@LydionMCP](https://x.com/LydionMCP). The only official $LYDN contract is (contract address published at launch) on Robinhood Chain.
+- Official channels: this repository, [lydion.run](https://lydion.run), [support@lydion.run](mailto:support@lydion.run) and X [@LydionMCP](https://x.com/LydionMCP). The only official $LYDN contract is (contract address published at launch) on Robinhood Chain.
 
 To report an account impersonating Lydion, email [support@lydion.run](mailto:support@lydion.run).
 

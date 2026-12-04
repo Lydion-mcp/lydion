@@ -32,6 +32,6 @@ npx lydion-mcp doctor         # check the setup, one fix per problem
 npx lydion-mcp http            # remote agents over Streamable HTTP
 ```
 
-Full docs, configuration and roadmap: [github.com/lydion-mcp/lydion](https://github.com/lydion-mcp/lydion) · [Website](https://lydion.run/) · [X](https://x.com/LydionMCP) · [Telegram](https://t.me/lydionmcp)
+Full docs, configuration and roadmap: [github.com/lydion-mcp/lydion](https://github.com/lydion-mcp/lydion) · [Website](https://lydion.run/) · [X](https://x.com/LydionMCP) ·
 
 MIT · Not financial advice.

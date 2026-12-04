@@ -61,8 +61,7 @@ posting via an official social media account, or acting as an appointed
 representative at an online or offline event.
 
 For Lydion, community spaces include this repository (issues, pull requests,
-discussions), the Telegram group [t.me/lydionmcp](https://t.me/lydionmcp), and
-the official X account [@LydionMCP](https://x.com/LydionMCP).
+discussions) and the official X account [@LydionMCP](https://x.com/LydionMCP).
 
 ## Enforcement
 

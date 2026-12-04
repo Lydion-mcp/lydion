@@ -11,15 +11,12 @@
   <img alt="Node 18+" src="https://img.shields.io/badge/node-%E2%89%A518-e7b94f?style=flat-square&labelColor=0b0b10" />
   <img alt="Manifest V3" src="https://img.shields.io/badge/extension-Manifest%20V3-e7b94f?style=flat-square&labelColor=0b0b10" />
   <a href="https://x.com/LydionMCP"><img alt="X" src="https://img.shields.io/badge/X-@LydionMCP-0b0b10?style=flat-square&logo=x&logoColor=white" /></a>
-  <a href="https://t.me/lydionmcp"><img alt="Telegram" src="https://img.shields.io/badge/Telegram-lydionmcp-0b0b10?style=flat-square&logo=telegram&logoColor=white" /></a>
 </p>
 
 <p align="center">
   <a href="https://lydion.run/"><b>Website</b></a> ·
   <a href="https://lydion.run/docs.html"><b>Docs</b></a> ·
-  <a href="https://lydion.run/sea.html"><b>The Agent Sea</b></a> ·
   <a href="extension/"><b>Lydion Guard</b></a> ·
-  <a href="https://t.me/lydionmcp"><b>Telegram</b></a> ·
   <a href="https://x.com/LydionMCP"><b>X</b></a>
 </p>
 
@@ -280,7 +277,7 @@ The same simulation engine, in front of your own wallet. It intercepts `eth_send
 ```
 server/      Lydion MCP: the MCP server (Node ≥ 18, ESM, no build step)
 extension/   Lydion Guard: browser extension (Manifest V3; Chrome, Firefox)
-site/        Landing, docs, The Agent Sea and privacy policy (static, deployed to GitHub Pages)
+site/        Landing, docs, rewards and privacy policy (static, deployed to GitHub Pages)
 store/       Extension store listing kit
 docs/        Brand kit and social assets
 ```
@@ -294,7 +291,6 @@ Releases go branch → pull request → CI → merge → GitHub Release `vX.Y.Z`
 ## Community
 
 - **X:** [@LydionMCP](https://x.com/LydionMCP)
-- **Telegram:** [t.me/lydionmcp](https://t.me/lydionmcp)
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues are labelled.
 
 ## License
