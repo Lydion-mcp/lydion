@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>try{var t=localStorage.getItem('lydion-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Page not found | Lydion</title>
@@ -8,12 +10,14 @@
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#f6f5f8" />
   <!-- served for any missing path, so every URL here is root-relative -->
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/brand/favicon-64.png?v=glow" type="image/png" />
+  <link rel="shortcut icon" href="/favicon.ico?v=glow" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=glow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/lydion.css?v=20261204c" />
+  <link rel="stylesheet" href="/lydion.css?v=dk5" />
   <style>
     .nf { max-width: 760px; min-height: calc(100vh - 120px); display: flex; flex-direction: column; justify-content: center; padding-top: 140px; padding-bottom: 60px; }
     .nf .nf__code { margin: 0; font-family: var(--f-head); font-weight: 500; font-size: clamp(96px, 20vw, 180px); line-height: 0.9; letter-spacing: -0.05em; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -23,6 +27,7 @@
     .nf__links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
     .nf__links a:hover { color: var(--gold-1); }
   </style>
+  <link rel="stylesheet" href="dark.css?v=10" />
 </head>
 <body class="legal-body">
   <div class="noise" aria-hidden="true"></div>
@@ -30,9 +35,7 @@
   <header class="nav is-scrolled">
     <div class="container nav__inner">
       <a href="/" class="logo" aria-label="Lydion home">
-        <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">
-          <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e7b94f"/><stop offset="1" stop-color="#7a4e12"/></linearGradient></defs>
-          <rect x="2" y="2" width="36" height="36" rx="9" fill="#1d1d20"/><path d="M13 11V27h6.4l9.4-13" fill="none" stroke="#eb9c5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lyd<em>ion</em></span>
+        <img class="logo__mark" src="/assets/brand/lydion-mark-glow-128.png" srcset="/assets/brand/lydion-mark-glow-256.png 2x" alt="" width="34" height="34" /><span>Lyd<em>ion</em></span>
       </a>
       <div class="nav__cta">
         <a href="/" class="legal-back">← Back to site</a>

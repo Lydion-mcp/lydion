@@ -1,0 +1,56 @@
+/* Dark mode (html[data-theme="dark"]): graphite, not black. Same tones as the hero panel. */
+html[data-theme="dark"] {
+  --bg: #33393d; --bg-2: #393f43; --card: #3c4247; --card-2: #43494e;
+  --fg-rgb: 255, 255, 255; --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.16);
+  --text: #f3f2f5; --text-2: #d9d9de; --muted: #b3b6bb; --dim: #9a9da3;
+  --panel: #2e3437;
+  color-scheme: dark;
+}
+/* dark sections sit one step deeper so the page keeps its light/dark rhythm */
+html[data-theme="dark"] .is-dark { --bg: #2a2f33; --bg-2: #30353a; --card: #363c41; --card-2: #3d4348; }
+html[data-theme="dark"] body { background: var(--bg); }
+/* hardcoded light surfaces */
+html[data-theme="dark"] .nav.is-scrolled { background: rgba(51, 57, 61, 0.86); }
+html[data-theme="dark"] .nav.is-open { background: rgba(51, 57, 61, 0.98) !important; }
+html[data-theme="dark"] .nav__gh, html[data-theme="dark"] .nav__ext { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+html[data-theme="dark"] .ticker, html[data-theme="dark"] .stat, html[data-theme="dark"] .stat--up, html[data-theme="dark"] .stat--down, html[data-theme="dark"] .stat--gold,
+html[data-theme="dark"] .crew__card, html[data-theme="dark"] .why, html[data-theme="dark"] .legal-sum,
+html[data-theme="dark"] section.section:not(.is-dark) .card { background: var(--card) !important; }
+html[data-theme="dark"] .glass { background: linear-gradient(160deg, #42484d, #3a4045) !important; }
+html[data-theme="dark"] .crew__ico, html[data-theme="dark"] .why__ico, html[data-theme="dark"] .ca { background: var(--bg-2) !important; color: var(--text) !important; }
+html[data-theme="dark"] .tag em { background: rgba(235, 156, 92, 0.16); color: #f2b07a; }
+html[data-theme="dark"] .footer { background: #2a2f33; }
+/* hero: the 3D scene is a film shot on a light set, so it stays on a light stage card inside the dark page */
+html[data-theme="dark"] .lh {
+  --bg: #f6f5f8; --bg-2: #efeef2; --card: #fff; --fg-rgb: 43, 45, 49; --line: rgba(43, 45, 49, 0.09); --line-2: rgba(43, 45, 49, 0.17);
+  --text: #2b2d31; --text-2: #4a4c52; --muted: #6b6b73; --dim: #7d7c84; color-scheme: light;
+  background: #33393d; color: var(--text);
+}
+
+html[data-theme="dark"] .lh-side--l { background: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1.4px) 0 0 / 18px 18px; }
+html[data-theme="dark"] .lh-side--l .lh-side__in { color: #8d9096; }
+html[data-theme="dark"] .lh .ticker { background: #3c4247 !important; color: #f3f2f5; border-color: rgba(255, 255, 255, 0.08); --text: #f3f2f5; --muted: #b3b6bb; }
+/* theme toggle button */
+.nav__theme { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.6); color: var(--text); cursor: pointer; transition: .25s; }
+.nav__theme:hover { border-color: var(--gold-2); color: var(--gold-2); }
+.nav__theme svg { width: 17px; height: 17px; }
+.nav__theme .i-sun { display: none; } html[data-theme="dark"] .nav__theme .i-sun { display: block; } html[data-theme="dark"] .nav__theme .i-moon { display: none; }
+html[data-theme="dark"] .nav__theme { background: rgba(255, 255, 255, 0.06); }
+@media (max-width: 760px) { .nav__theme { width: 34px; height: 34px; } }
+
+html[data-theme="dark"] .nav.is-scrolled .logo span, html[data-theme="dark"] .nav.is-open .logo span { color: #f3f2f5; }
+html[data-theme="dark"] .nav.is-scrolled .nav__links a, html[data-theme="dark"] .nav.is-open .nav__links a { color: var(--text-2); }
+html[data-theme="dark"] body:not(:has(.lh)) .nav .logo span { color: #f3f2f5; }
+
+/* 3D visual panels: graphite stage with a soft light behind the ceramic object */
+html[data-theme="dark"] .visual-bg--rose, html[data-theme="dark"] .visual-bg--dark, html[data-theme="dark"] .token-visual { background: radial-gradient(70% 70% at 50% 45%, #565d63 0%, #41474c 45%, #2e3437 100%) !important; }
+html[data-theme="dark"] .vlines { opacity: 0.25; }
+html[data-theme="dark"] .impact { background: radial-gradient(70% 140% at 50% -20%, rgba(235, 156, 92, 0.22), transparent 70%), #3c4247 !important; }
+
+/* hero stays a light stage in dark mode (rounded bottom, lifted off the graphite page) */
+html[data-theme="dark"] .lh { background: #f6f5f8; border-radius: 0 0 26px 26px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.55); }
+/* nav: light while it floats over the light hero, dark once the page scrolls under it */
+html[data-theme="dark"] body:has(.lh) .nav:not(.is-scrolled):not(.is-open) { --text: #2b2d31; --text-2: #4a4c52; --line-2: rgba(43, 45, 49, 0.17); }
+html[data-theme="dark"] body:has(.lh) .nav:not(.is-scrolled):not(.is-open) .nav__gh, html[data-theme="dark"] body:has(.lh) .nav:not(.is-scrolled):not(.is-open) .nav__ext, html[data-theme="dark"] body:has(.lh) .nav:not(.is-scrolled):not(.is-open) .nav__theme { background: rgba(255, 255, 255, 0.85); color: #2b2d31; }
+html[data-theme="dark"] .nav.is-scrolled .logo span, html[data-theme="dark"] .nav.is-open .logo span { color: #f3f2f5; }
+html[data-theme="dark"] .nav.is-scrolled .nav__links a, html[data-theme="dark"] .nav.is-open .nav__links a { color: var(--text-2); }

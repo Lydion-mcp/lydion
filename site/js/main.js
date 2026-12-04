@@ -719,3 +719,12 @@ $$('.post-art').forEach((cv) => {
   });
   addEventListener('pageshow', (e) => { if (e.persisted) curtain.classList.remove('is-in'); }); // back/forward cache
 })();
+
+/* Hero contract address: set data-ca on #heroCa at launch; until then it says "published here at launch". */
+(() => {
+  const box = document.getElementById('heroCa'); if (!box) return;
+  const ca = (box.dataset.ca || '').trim(), txt = document.getElementById('heroCaTxt'), btn = document.getElementById('heroCaBtn');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) { box.classList.add('is-pending'); box.disabled = true; return; }
+  txt.textContent = ca;
+  box.addEventListener('click', async () => { try { await navigator.clipboard.writeText(ca); } catch {} btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1600); });
+})();

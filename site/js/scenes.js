@@ -343,7 +343,7 @@ function glyphTexture(glyph) {
   return t;
 }
 
-/* procedural coin face: rings, rays, a globe-like grid and the LWAY mark */
+/* procedural coin face: rings, a globe-like grid and the Lydion orbit-sphere mark */
 function coinFaceTexture() {
   const s = 1024, c = document.createElement('canvas'); c.width = c.height = s;
   const x = c.getContext('2d');
@@ -371,13 +371,30 @@ function coinFaceTexture() {
   for (let i = -4; i <= 4; i++) { x.beginPath(); x.ellipse(cx, cx, Math.abs(i) * 70 + 4, 300, 0, 0, 7); x.stroke(); }
   for (let i = -4; i <= 4; i++) { x.beginPath(); x.moveTo(0, cx + i * 68); x.lineTo(s, cx + i * 68); x.stroke(); }
   x.restore();
-  // central mark
-  // raised Lydion mark: the L that ends in a check
+  // central mark: the Lydion orbit sphere (wireframe globe, three orbits, four nodes)
   x.save(); x.translate(cx, cx);
   x.fillStyle = '#5a5a5a';
   x.beginPath(); x.arc(0, 0, 215, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = '#f4f4f4'; x.lineWidth = 56; x.lineCap = 'round'; x.lineJoin = 'round';
-  x.beginPath(); x.moveTo(-70, -105); x.lineTo(-70, 75); x.lineTo(5, 75); x.lineTo(110, -70); x.stroke();
+  x.lineCap = 'round';
+  // orbits
+  x.strokeStyle = '#ececec'; x.lineWidth = 13;
+  for (const rot of [-0.42, 0.55, 1.6]) { x.save(); x.rotate(rot); x.beginPath(); x.ellipse(0, 0, 190, 74, 0, 0, Math.PI * 2); x.stroke(); x.restore(); }
+  // wireframe globe
+  x.fillStyle = '#6e6e6e'; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#f4f4f4'; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.stroke();
+  x.lineWidth = 6; x.strokeStyle = '#dcdcdc';
+  x.save(); x.beginPath(); x.arc(0, 0, 90, 0, Math.PI * 2); x.clip();
+  for (const rx of [30, 62]) { x.beginPath(); x.ellipse(0, 0, rx, 92, 0, 0, Math.PI * 2); x.stroke(); }
+  x.beginPath(); x.moveTo(0, -92); x.lineTo(0, 92); x.stroke();
+  for (const y of [-56, -24, 24, 56]) { const hw = Math.sqrt(92 * 92 - y * y); x.beginPath(); x.ellipse(0, y, hw, 9, 0, 0, Math.PI * 2); x.stroke(); }
+  x.beginPath(); x.moveTo(-92, 0); x.lineTo(92, 0); x.stroke();
+  x.restore();
+  // glowing nodes on the orbits
+  x.fillStyle = '#ffffff';
+  for (const [a, rot] of [[0.2, -0.42], [2.6, 0.55], [4.1, 1.6], [5.3, -0.42]]) {
+    const px = Math.cos(a) * 190, py = Math.sin(a) * 74, c2 = Math.cos(rot), s2 = Math.sin(rot);
+    x.beginPath(); x.arc(px * c2 - py * s2, px * s2 + py * c2, 17, 0, Math.PI * 2); x.fill();
+  }
   x.restore();
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 8;

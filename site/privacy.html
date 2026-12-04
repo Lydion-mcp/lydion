@@ -1,17 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>try{var t=localStorage.getItem('lydion-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy | Lydion</title>
   <meta name="description" content="Privacy policy for the Lydion Guard browser extension, the Lydion MCP server and the lydion.run website: no accounts, no telemetry, what is sent to which public API and why." />
   <meta name="theme-color" content="#f6f5f8" />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/brand/favicon-64.png?v=glow" type="image/png" />
+  <link rel="shortcut icon" href="/favicon.ico?v=glow" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=glow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=20261204c" />
-  <link rel="stylesheet" href="lydion.css?v=20261204c" />
+  <link rel="stylesheet" href="lydion.css?v=dk5" />
+  <link rel="stylesheet" href="dark.css?v=10" />
   <meta property="og:title" content="Privacy | Lydion" />
   <meta property="og:description" content="No accounts, no telemetry: what Lydion Guard and Lydion MCP send to which public API and why." />
   <meta property="og:type" content="website" />
@@ -38,9 +43,7 @@
   <header class="nav is-scrolled">
     <div class="container nav__inner">
       <a href="index.html" class="logo" aria-label="Lydion home">
-        <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">
-          <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e7b94f"/><stop offset="1" stop-color="#7a4e12"/></linearGradient></defs>
-          <rect x="2" y="2" width="36" height="36" rx="9" fill="#1d1d20"/><path d="M13 11V27h6.4l9.4-13" fill="none" stroke="#eb9c5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lyd<em>ion</em></span>
+        <img class="logo__mark" src="/assets/brand/lydion-mark-glow-128.png" srcset="/assets/brand/lydion-mark-glow-256.png 2x" alt="" width="34" height="34" /><span>Lyd<em>ion</em></span>
       </a>
       <div class="nav__cta">
         <a href="index.html" class="legal-back">← Back to site</a>
