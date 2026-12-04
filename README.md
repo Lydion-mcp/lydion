@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://lydion.trade/"><b>Website</b></a> ·
-  <a href="https://lydion.trade/docs.html"><b>Docs</b></a> ·
-  <a href="https://lydion.trade/sea.html"><b>The Agent Sea</b></a> ·
+  <a href="https://lydion.run/"><b>Website</b></a> ·
+  <a href="https://lydion.run/docs.html"><b>Docs</b></a> ·
+  <a href="https://lydion.run/sea.html"><b>The Agent Sea</b></a> ·
   <a href="extension/"><b>Lydion Guard</b></a> ·
   <a href="https://t.me/lydionmcp"><b>Telegram</b></a> ·
   <a href="https://x.com/LydionMCP"><b>X</b></a>
@@ -252,13 +252,13 @@ Found a vulnerability? See [SECURITY.md](SECURITY.md) and the [threat model](doc
 
 The same simulation engine, in front of your own wallet. It intercepts `eth_sendTransaction`, `eth_signTypedData` (Permit, Permit2), `personal_sign` and Sign-In with Ethereum on any site, and shows a verdict before your wallet opens. Right-click any `0x` address for a token risk score. Local, no account, no telemetry.
 
-**Install:** [Chrome Web Store](https://lydion.trade/#guard) (Chrome, Brave) · [Firefox Add-ons](https://lydion.trade/#guard). Ready-made packages are also on the [latest release](https://github.com/lydion-mcp/lydion/releases/latest).
+**Install:** [Chrome Web Store](https://lydion.run/#guard) (Chrome, Brave) · [Firefox Add-ons](https://lydion.run/#guard). Ready-made packages are also on the [latest release](https://github.com/lydion-mcp/lydion/releases/latest).
 
 **From source:** Chrome / Brave → `chrome://extensions` → Developer mode → *Load unpacked* → the unzipped folder (or `extension/`). Firefox → `about:debugging` → *Load Temporary Add-on* → `extension/manifest.json`. Details: [extension/README.md](extension/README.md).
 
 ## Security
 
-- **Report a vulnerability privately:** [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting or support@lydion.trade). Please do not open public issues for security problems.
+- **Report a vulnerability privately:** [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting or support@lydion.run). Please do not open public issues for security problems.
 - **What Lydion protects, how, and its known limits:** [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Today the limits are enforced by the server; on-chain enforcement with scoped session keys is planned for 0.8.
 - **Supply chain:** actions pinned by commit SHA, Dependabot and [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/lydion-mcp/lydion). From the release after 0.7.0, `lydion-mcp` is published to npm from CI with [provenance](https://docs.npmjs.com/generating-provenance-statements), and each GitHub Release carries a CycloneDX SBOM.
 - The team never asks for seed phrases or private keys and never DMs first.
@@ -299,4 +299,4 @@ Releases go branch → pull request → CI → merge → GitHub Release `vX.Y.Z`
 
 ## License
 
-[MIT](LICENSE). Not financial advice. Lydion reduces risk but cannot remove it: always read what you sign. $LYDN launches on [Pons](https://ponsfamily.com) (Robinhood Chain); the only official contract will be the one published on lydion.trade.
+[MIT](LICENSE). Not financial advice. Lydion reduces risk but cannot remove it: always read what you sign. $LYDN launches on [Pons](https://ponsfamily.com) (Robinhood Chain); the only official contract will be the one published on lydion.run.

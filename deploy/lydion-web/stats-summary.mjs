@@ -25,7 +25,7 @@ const first = (h, name) => {
 };
 
 /** Parse one log line into a page view, or null if it is not one. */
-export function toPageView(line, ownHost = 'lydion.trade') {
+export function toPageView(line, ownHost = 'lydion.run') {
   let e;
   try { e = JSON.parse(line); } catch { return null; }
   const r = e?.request;
@@ -54,7 +54,7 @@ const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1] || (a[0] <
 const bump = (map, k) => map.set(k, (map.get(k) ?? 0) + 1);
 
 /** Summarise log text. `days` keeps only the last N calendar days present (relative to `today`). */
-export function summarize(text, { days = 30, top: n = 10, today = new Date(), ownHost = 'lydion.trade' } = {}) {
+export function summarize(text, { days = 30, top: n = 10, today = new Date(), ownHost = 'lydion.run' } = {}) {
   const cutoff = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (days - 1)))
     .toISOString().slice(0, 10);
   const end = today.toISOString().slice(0, 10);

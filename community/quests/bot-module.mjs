@@ -276,7 +276,7 @@ export function createQuestsModule(ctx) {
         `hold ${e.breakdown.hold} + telegram ${e.breakdown.telegram} + survey ${e.breakdown.survey} + github ${e.breakdown.github}`);
     } else if (snap) {
       lines.push('', `Not on the published standings (${esc(fmtUtc(snap.generatedAt))}). Ranking needs a linked wallet with at least ${esc(s.minHoldTokens ?? '0')} $LYDN average hold.`);
-    } else lines.push('', 'Standings are published on lydion.trade during the season; hold and GitHub points are computed from public data then.');
+    } else lines.push('', 'Standings are published on lydion.run during the season; hold and GitHub points are computed from public data then.');
     return lines.join('\n');
   }
   function cmdQuests() {

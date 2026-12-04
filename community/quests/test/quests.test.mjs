@@ -302,7 +302,7 @@ check('survey: buttons without /survey first are refused', /Send \/survey/.test(
 
 /* points, owner, opt-out, escaping */
 r = await say(101, '/points');
-check('/points: wallet, survey done, GitHub linked, telegram rule, no snapshot yet', r.includes(`${W[1].slice(0, 6)}…${W[1].slice(-4)}`) && /Survey: done \(\+100\)/.test(r) && /alice/.test(r) && /\+50 if you are still in @lydionmcp/.test(r) && /published on lydion\.trade/.test(r));
+check('/points: wallet, survey done, GitHub linked, telegram rule, no snapshot yet', r.includes(`${W[1].slice(0, 6)}…${W[1].slice(-4)}`) && /Survey: done \(\+100\)/.test(r) && /alice/.test(r) && /\+50 if you are still in @lydionmcp/.test(r) && /published on lydion\.run/.test(r));
 r = await say(102, '/season'); const rA = await say(102, '/announce_survey');
 check('owner-only /season and /announce_survey refused for others', /owner only/.test(r) && /owner only/.test(rA));
 r = await say(OWNER, '/season');

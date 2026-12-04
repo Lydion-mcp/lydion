@@ -1,5 +1,5 @@
-# lydion.trade web container (behind the shared edge Caddy, which terminates TLS
-# and proxies lydion.trade -> lydion-web:8080). Versioned copy of /opt/lydion/Caddyfile.
+# lydion.run web container (behind the shared edge Caddy, which terminates TLS
+# and proxies lydion.run -> lydion-web:8080). Versioned copy of /opt/lydion/Caddyfile.
 # See deploy/lydion-web/README.md before applying.
 
 {

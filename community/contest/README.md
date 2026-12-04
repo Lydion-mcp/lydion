@@ -38,7 +38,7 @@ Tests: `cd community && npm install && npm run test:contest`
 6. **One entry per person.** Each Telegram account may enter once, and a wallet can be registered by only one account. You can change your wallet until entries close, and your original entry time is kept. If we find several accounts run by one person, or other automated or fraudulent entries, we may disqualify them before the draw. Any such removal happens before the list is published and committed.
 7. **No purchase necessary.** You do not need to buy, hold or trade anything to enter or to win.
 8. **How winners are drawn.** The draw uses the public, verifiable method described below. Every entry has an equal chance, and a wallet can win only once.
-9. **How winners are paid.** Winning wallets are published on lydion.trade and in @lydionmcp. Tokens are sent on-chain to those wallets within **[N] days** of the draw. The organizer pays the gas.
+9. **How winners are paid.** Winning wallets are published on lydion.run and in @lydionmcp. Tokens are sent on-chain to those wallets within **[N] days** of the draw. The organizer pays the gas.
 10. **Safety.** The team **never DMs you first**. We never ask for a seed phrase, a private key, a payment or a "verification" transaction. Anyone who does is a scammer.
 11. **Privacy.** The bot stores your Telegram user id and username only to stop abuse. These are never published. The public list holds wallet addresses only.
 12. **Taxes and changes.** Winners are responsible for any taxes. If something outside our control stops the contest from running fairly, the organizer may change or cancel it and will announce this publicly.

@@ -67,7 +67,7 @@
 ## Lydion Guard (browser extension)
 
 ### 0.3.1
-- Popup: a small, dismissible card "Help shape Lydion Guard: 2-minute survey" with a "What's new in 0.3.1" line. It is only a plain link that opens `https://lydion.trade/leaderboard.html#survey` in a new tab: no network request, no ID, nothing sent. It sits below the last checks, never over a verdict, and stays hidden once dismissed until the next extension version (the only thing stored is the dismissed version number, in `storage.local`)
+- Popup: a small, dismissible card "Help shape Lydion Guard: 2-minute survey" with a "What's new in 0.3.1" line. It is only a plain link that opens `https://lydion.run/leaderboard.html#survey` in a new tab: no network request, no ID, nothing sent. It sits below the last checks, never over a verdict, and stays hidden once dismissed until the next extension version (the only thing stored is the dismissed version number, in `storage.local`)
 - Version 0.3.1 in the manifest, popup footer and `window.__lydionGuard`
 
 ### 0.3.0
@@ -82,8 +82,8 @@
 - Offline unit tests (`extension/test/poison.test.mjs`), run by `npm test` and CI
 
 ### 0.1.3
-- Popup docs link points to lydion.trade
-- Firefox add-on ID `guard@lydion.trade`
+- Popup docs link points to lydion.run
+- Firefox add-on ID `guard@lydion.run`
 
 ### 0.1.2
 - Links to docs, GitHub and Telegram in the popup

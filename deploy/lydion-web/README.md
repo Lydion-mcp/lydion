@@ -1,6 +1,6 @@
 # lydion-web: site container + private traffic stats
 
-Versioned copies of the production config for lydion.trade on the **shared VPS**
+Versioned copies of the production config for lydion.run on the **shared VPS**
 (live files: `/opt/lydion/Caddyfile` and `/opt/lydion/docker-compose.yml`), plus
 privacy-first, log-based analytics with [GoAccess](https://goaccess.io/).
 
@@ -19,7 +19,7 @@ visitor --TLS--> edge Caddy (/opt/edge, not ours) --> lydion-web:8080 (Caddy, th
                                                         v
                                goaccess (no network) every 10 min -> volume lydion_stats-report
                                                         |
-                                 https://lydion.trade/_stats/  (basic auth, noindex, no-store)
+                                 https://lydion.run/_stats/  (basic auth, noindex, no-store)
 ```
 
 - `web` (Caddy, `caddy:2.11-alpine`): serves `repo/site` exactly as before, plus
@@ -101,11 +101,11 @@ its image/volumes changed) is the right step; `caddy reload` is not enough the f
 ### Verify
 
 ```sh
-curl -sI https://lydion.trade/ | head -1                              # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://lydion.trade/nope    # 404
-curl -s https://lydion.trade/nope | grep -i '<title>'                 # the site's 404 page
-curl -s -o /dev/null -w '%{http_code}\n' https://lydion.trade/_stats/ # 401
-curl -s -u lydion -o /dev/null -w '%{http_code}\n' https://lydion.trade/_stats/   # 200 (prompts for password)
+curl -sI https://lydion.run/ | head -1                              # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://lydion.run/nope    # 404
+curl -s https://lydion.run/nope | grep -i '<title>'                 # the site's 404 page
+curl -s -o /dev/null -w '%{http_code}\n' https://lydion.run/_stats/ # 401
+curl -s -u lydion -o /dev/null -w '%{http_code}\n' https://lydion.run/_stats/   # 200 (prompts for password)
 docker compose exec web tail -n 2 /var/log/caddy/access.log         # client_ip = visitor IP ending in .0, NOT 172.x
 docker compose logs --tail 20 goaccess
 docker stats --no-stream lydion-web-1 lydion-goaccess-1
@@ -127,7 +127,7 @@ docker compose up -d --remove-orphans    # removes only this project's goaccess 
 
 ## Open the dashboard
 
-`https://lydion.trade/_stats/`, user `lydion`, the password from step 3. The report
+`https://lydion.run/_stats/`, user `lydion`, the password from step 3. The report
 refreshes every 10 minutes and covers the last 30 days (bots excluded).
 
 To change the password: run step 3 again on the live `Caddyfile` (replace the old hash

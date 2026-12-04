@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "**Security problem?** Do not file it here: issues are public. Report it privately via [Security → Report a vulnerability](https://github.com/lydion-mcp/lydion/security/advisories/new) or support@lydion.trade, see [SECURITY.md](https://github.com/lydion-mcp/lydion/blob/main/SECURITY.md). Never paste private keys, seed phrases or tokens in an issue."
+      value: "**Security problem?** Do not file it here: issues are public. Report it privately via [Security → Report a vulnerability](https://github.com/lydion-mcp/lydion/security/advisories/new) or support@lydion.run, see [SECURITY.md](https://github.com/lydion-mcp/lydion/blob/main/SECURITY.md). Never paste private keys, seed phrases or tokens in an issue."
   - type: dropdown
     id: component
     attributes:

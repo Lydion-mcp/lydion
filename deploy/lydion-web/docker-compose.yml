@@ -1,4 +1,4 @@
-# lydion.trade: versioned copy of /opt/lydion/docker-compose.yml (shared VPS).
+# lydion.run: versioned copy of /opt/lydion/docker-compose.yml (shared VPS).
 # Project name is pinned so `docker compose` only ever touches the lydion project.
 # See deploy/lydion-web/README.md before applying. Never run deploy/setup.sh on this host.
 name: lydion
@@ -54,7 +54,7 @@ services:
               --ignore-panel=GEO_LOCATION \
               --ignore-panel=REMOTE_USER \
               --ignore-panel=CACHE_STATUS \
-              --html-report-title='lydion.trade traffic (last 30 days)' \
+              --html-report-title='lydion.run traffic (last 30 days)' \
               --no-progress \
               -o /report/.next.html \
               && mv -f /report/.next.html /report/index.html

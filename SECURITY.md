@@ -12,7 +12,7 @@ Lydion is in its 0.x phase. Only the latest release of each component gets secur
 |---|---|---|
 | Lydion MCP server | [`lydion-mcp` on npm](https://www.npmjs.com/package/lydion-mcp), [`server/`](server/) | latest release (0.7.x today) |
 | Lydion Guard extension | Chrome Web Store, Firefox Add-ons, [`extension/`](extension/) | latest store version (0.3.x today) |
-| Website | [lydion.trade](https://lydion.trade), [`site/`](site/) | the live site |
+| Website | [lydion.run](https://lydion.run), [`site/`](site/) | the live site |
 | Community payout tools | [`community/`](community/) (holder rewards, contest draw, payout runner) | `main` |
 
 Older versions get no fixes. Please upgrade first and check whether the problem is still there.
@@ -24,7 +24,7 @@ Older versions get no fixes. Please upgrade first and check whether the problem 
 Report privately, in this order of preference:
 
 1. **GitHub private vulnerability reporting:** go to the repository's **Security** tab and click **Report a vulnerability**, or open [this link](https://github.com/lydion-mcp/lydion/security/advisories/new) directly. Only the maintainers can see the report. We can work on the fix with you in a private fork and credit you in the published advisory.
-2. **Email:** [support@lydion.trade](mailto:support@lydion.trade) with `SECURITY` in the subject. If you want to encrypt the details, say so in your first email and we will set up an encrypted channel with you.
+2. **Email:** [support@lydion.run](mailto:support@lydion.run) with `SECURITY` in the subject. If you want to encrypt the details, say so in your first email and we will set up an encrypted channel with you.
 
 Please include what you can:
 
@@ -64,7 +64,7 @@ In scope:
   - a site that bypasses the overlay, or makes a dangerous transaction or signature look safe
   - data leaving the browser beyond what the [privacy policy](PRIVACY.md) describes
   - a page script that can read the extension's local history or saved recipients
-- **Website (`site/`)**: XSS or content injection on lydion.trade, the playground showing a wrong verdict for a crafted transaction, anything that could be used to phish our users from our own domain
+- **Website (`site/`)**: XSS or content injection on lydion.run, the playground showing a wrong verdict for a crafted transaction, anything that could be used to phish our users from our own domain
 - **Community payout tools (`community/`)**
   - a reward or contest file that makes `rewards/pay.mjs` pay the wrong token, chain, recipient or amount, or pay anyone twice
   - a way to change reward results so that `verify.mjs --recompute` still passes
@@ -102,9 +102,9 @@ Scammers impersonate crypto projects. Our rules are simple:
 - **We will never ask for your seed phrase, private key or wallet password.** Not in a DM, not by email, not in a "support form", not "to verify" anything. Anyone who asks is a scammer.
 - **We never DM first.** No Lydion team member will message you first on Telegram, X, Discord or anywhere else to offer help, an airdrop, a "reward claim" or a security fix. If someone does, it is not us.
 - We never ask you to connect your wallet to a site to "fix", "sync", "validate" or "claim" anything. Rewards are paid as plain token transfers to your address; you never need to sign anything to receive them.
-- Official channels: this repository, [lydion.trade](https://lydion.trade), [support@lydion.trade](mailto:support@lydion.trade), Telegram [t.me/lydionmcp](https://t.me/lydionmcp) and X [@LydionMCP](https://x.com/LydionMCP). The only official $LYDN contract is (contract address published at launch) on Robinhood Chain.
+- Official channels: this repository, [lydion.run](https://lydion.run), [support@lydion.run](mailto:support@lydion.run), Telegram [t.me/lydionmcp](https://t.me/lydionmcp) and X [@LydionMCP](https://x.com/LydionMCP). The only official $LYDN contract is (contract address published at launch) on Robinhood Chain.
 
-To report an account impersonating Lydion, email [support@lydion.trade](mailto:support@lydion.trade).
+To report an account impersonating Lydion, email [support@lydion.run](mailto:support@lydion.run).
 
 ---
 

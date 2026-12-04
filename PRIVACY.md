@@ -1,7 +1,7 @@
 # Privacy
 
-Applies to the Lydion Guard browser extension, the Lydion MCP server, the lydion.trade website and the Lydion community bot. Last updated 3 December 2026.
-Web version: https://lydion.trade/privacy.html
+Applies to the Lydion Guard browser extension, the Lydion MCP server, the lydion.run website and the Lydion community bot. Last updated 3 December 2026.
+Web version: https://lydion.run/privacy.html
 
 ## In short
 - The extension and the MCP server collect nothing. No accounts, no analytics, no telemetry, no backend of ours behind them.
@@ -32,7 +32,7 @@ Because requests go directly from your browser, these services can see your IP a
 ### What is stored on your device
 Your settings (on/off, paused sites, enabled chains) local counters of checks, warnings and blocks, the addresses you sent to or approved through the extension (up to 200, used only to spot look-alike addresses), and the extension version on which you dismissed the survey card, kept in the browser's extension storage. They never leave your device. You can clear them from the extension popup or by removing the extension.
 
-The survey card in the popup is only a link to lydion.trade: the extension sends nothing when it is shown, dismissed or clicked. Opening it is the same as visiting the website yourself.
+The survey card in the popup is only a link to lydion.run: the extension sends nothing when it is shown, dismissed or clicked. Opening it is the same as visiting the website yourself.
 
 ### Permissions and why they are needed
 | Permission | Why |
@@ -50,7 +50,7 @@ The MCP server runs on your own machine (or a server you control) next to your A
 - **Telegram (optional).** If you configure a bot token and chat id, approval requests (a short summary, the amount and the reason) are sent to your Telegram chat through the Telegram Bot API. Nothing is sent to Telegram otherwise.
 - **x402 merchants.** When your agent pays for a resource, the merchant receives the signed payment authorization, as the protocol requires.
 
-## 3. Website (lydion.trade)
+## 3. Website (lydion.run)
 This section is about the website only. It does not change anything above: the extension and the MCP server still send nothing to us.
 
 - **Server access logs.** Like most web servers, ours writes a line for each request: a shortened IP address (the last part is removed, for example `203.0.113.0`), the browser's user agent, the page requested, the referring page and the time. We use these logs only to see aggregate traffic, such as how many people visit and which pages they read.
@@ -64,10 +64,10 @@ If you use the Lydion community bot on Telegram for contests or seasons, it stor
 - your GitHub username, only if you choose to add it;
 - your answers to surveys, if you take part in one.
 
-This data is used only to run contests and seasons: checking eligibility, counting points and sending rewards. Only wallet addresses and points are published (for example on the rewards page), never your Telegram or GitHub identity. To have your data deleted, write to support@lydion.trade with your Telegram username; published on-chain transactions cannot be removed.
+This data is used only to run contests and seasons: checking eligibility, counting points and sending rewards. Only wallet addresses and points are published (for example on the rewards page), never your Telegram or GitHub identity. To have your data deleted, write to support@lydion.run with your Telegram username; published on-chain transactions cannot be removed.
 
 ## 5. Open source
 The extension, the MCP server, the community bot and this website are open source under the MIT license, so every statement on this page can be checked in the code.
 
 ## 6. Changes and contact
-If this policy changes, we will update this page and the date above. Questions: support@lydion.trade, [Telegram](https://t.me/lydionmcp), [X](https://x.com/LydionMCP) or an [issue on GitHub](https://github.com/lydion-mcp/lydion/issues).
+If this policy changes, we will update this page and the date above. Questions: support@lydion.run, [Telegram](https://t.me/lydionmcp), [X](https://x.com/LydionMCP) or an [issue on GitHub](https://github.com/lydion-mcp/lydion/issues).

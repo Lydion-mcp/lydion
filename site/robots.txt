@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lydion.trade/sitemap.xml
+Sitemap: https://lydion.run/sitemap.xml

@@ -68,13 +68,13 @@ Chain `robinhood` (chain ID 4663): balances, gas, `scan_token`, `swap_quote` (Ky
 
 ### Community · $LYDN ✅
 
-$LYDN launches on Pons (Robinhood Chain, chain ID 4663; the contract address is published on lydion.trade at launch). The same principle as the product applies: every distribution is computed from public chain data by open-source code, so anyone can re-run it and get the same numbers.
+$LYDN launches on Pons (Robinhood Chain, chain ID 4663; the contract address is published on lydion.run at launch). The same principle as the product applies: every distribution is computed from public chain data by open-source code, so anyone can re-run it and get the same numbers.
 
 | Area | What | Status |
 |---|---|---|
 | Holder rewards engine | `community/rewards`: time-weighted average balance per epoch from public `Transfer` logs, published exclusions, per-wallet cap, exact rounding, hash-chained epoch manifests | ✅ |
 | Independent re-implementation | A second, independent implementation of the rewards math: zero differences on chain data | ✅ |
-| Rewards page | `lydion.trade/rewards.html`: how rewards work, eligibility checker by address, past epochs with manifest hashes | ✅ |
+| Rewards page | `lydion.run/rewards.html`: how rewards work, eligibility checker by address, past epochs with manifest hashes | ✅ |
 | Payout runner | Owner-run, dry run by default, manifest and treasury checks, resume journal so a crash never pays anyone twice; hardened after review | ✅ |
 | Provably fair contest | Entry list committed before the draw, winners derived from a future Robinhood Chain block hash, reproducible with one command | ✅ code |
 | Site honesty | Placeholder content removed, simulations labelled, install claims checked against npm in CI | ✅ |

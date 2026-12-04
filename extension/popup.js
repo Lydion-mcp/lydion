@@ -1,7 +1,7 @@
 // Lydion Guard · popup: protection switch, per-site pause, counters, the last five checks and
 // the remembered-addresses count (look-alike check) with a Clear button.
 // Built with DOM APIs only (no innerHTML).
-// Survey card: a plain link to lydion.trade, shown until dismissed, again once per new version.
+// Survey card: a plain link to lydion.run, shown until dismissed, again once per new version.
 // No network request, no ID: the only thing stored is the version it was dismissed on (storage.local).
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
