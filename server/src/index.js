@@ -21,6 +21,9 @@ import { createGrant, revokeGrant, listGrants, policy } from './policy.js';
 import { startTelegramPolling, telegramEnabled } from './telegram.js';
 import { doctor, serveDashboard } from './console.js';
 
+// Node 18 has no global Web Crypto in ES modules; the MCP SDK's HTTP transport calls crypto.randomUUID().
+if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto;
+
 const VERSION = '0.7.2';
 const argv = process.argv.slice(2);
 const cmd = argv[0] && !argv[0].startsWith('--') ? argv[0] : argv.includes('--http') ? 'http' : 'stdio';
