@@ -38,7 +38,7 @@ Lydion Guard runs the same simulation core (`server/src/onchain.js`, copied to `
 | **Agent HTTP token** | `LYDION_HTTP_TOKEN` | Lets a remote agent call tools. Must never reach owner endpoints. |
 | **Guard user data** | `storage.local` in the browser: settings, last 5 checks, counterparties you used (`extension/background.js`) | Privacy of the user's browsing and wallet activity. |
 | **Treasury key** (community) | Owner's machine only: `--key-file`, hidden prompt `--key-prompt`, or `LYDION_TREASURY_KEY` (`community/rewards/pay.mjs` `loadKey`) | Pays $LYDN holder rewards and contest prizes. Never used by the MCP server. |
-| **Reward and contest integrity** | `community/rewards/out/*`, `community/contest` data, published manifests | Holders must be able to check they were paid what the published rules say. |
+| **Reward integrity** | `community/rewards/out/*`, published manifests | Holders must be able to check they were paid what the published rules say. |
 
 ## 3. Actors and trust boundaries
 
@@ -52,7 +52,7 @@ Lydion Guard runs the same simulation core (`server/src/onchain.js`, copied to `
 | Price, risk and quote APIs (DefiLlama, CoinGecko, GoPlus, KyberSwap) | Partly trusted | Inputs to USD values and risk scores. Missing data fails closed; wrong data is limitation L5. |
 | Telegram | Partly trusted | Transport for approval requests and button presses. |
 | Websites (Guard) | **Untrusted** | Any page can send any request to the user's wallet. |
-| Holders, contest entrants, reward/contest files (community) | **Untrusted input** | `pay.mjs` treats the payout file as untrusted. |
+| Holders, reward files (community) | **Untrusted input** | `pay.mjs` treats the payout file as untrusted. |
 
 The main boundaries:
 
@@ -101,7 +101,6 @@ The main boundaries:
 | C2 | **Paying someone twice** (crash, lost journal, re-run with a moved file) | Journal at a fixed path per kind and id; a journal with a different manifest is refused; before sending, `Transfer(from = treasury)` logs since the epoch end / draw block are scanned and exact matches count as paid, mismatches stop the run; each tx is signed and journaled **before** broadcast and a lost pending tx is re-sent with the same nonce, so at most one can be mined. | `community/rewards/pay.mjs` |
 | C3 | **Treasury key exposure** | Key from a file (warns if group or world readable), a hidden prompt, or env; never printed, logged or written; on chain the signer must equal `config.treasury`; chainId and the token's `decimals()` are re-checked live. | `community/rewards/pay.mjs` `loadKey`, `runPay` |
 | C4 | **Manipulated reward results** | Rewards are computed only from public `Transfer` logs, block timestamps and `eth_getCode`; output is byte-identical for anyone who re-runs it; each epoch file has a SHA-256 manifest chained to the previous epoch; `verify.mjs --recompute` re-derives everything from the chain. TWAB makes buying right before a snapshot worth almost nothing. | `community/rewards/compute.mjs`, `verify.mjs`, `lib.mjs` |
-| C5 | **Rigged contest draw** | The entry list is committed (hash published) before a **future** draw block is chosen; the seed is `SHA-256(commitHash ‖ blockhash(drawBlock))`; the shuffle is specified so anyone can re-implement it; `draw.mjs verify` recomputes everything from public files and the RPC. Entry rules (channel membership re-check, one entry per account and wallet, rate limit) are enforced by the bot; the bot keeps Telegram ids local and an append-only hash-chained event log. | `community/contest/draw.mjs`, `bot.mjs`, `lib.mjs` |
 
 ## 5. Known limitations
 
@@ -126,8 +125,6 @@ These are real gaps today. We list them so nobody relies on a guarantee Lydion d
 **L9. Guard cannot see every path to a wallet.** It wraps injected EIP-1193 providers in the top frame (`all_frames: false`). It does not see WalletConnect or mobile wallets, requests made from inside the wallet's own UI, dApps embedded in iframes, or providers that are frozen before it loads. If Guard is not connected within 2.5 s the request goes to the wallet unchanged (the wallet still asks you). Guard is a second opinion, not a replacement for reading the wallet prompt.
 
 **L10. Public RPC state pruning (community rewards).** The public Robinhood Chain RPC serves logs and headers for any block but `eth_getCode` / `eth_call` only for about the last 5,000 to 10,000 blocks (roughly 10 minutes). If the epoch end block is already pruned, `compute.mjs` classifies contracts at the confirmed head instead and records the block it used in `meta.codeCheck`; `verify.mjs` checks that record but cannot fully re-check it without an archive node. A contract deployed between the end block and the check would be classified as a contract and excluded. Run compute right after the epoch ends, or pass an archive `--rpc`. Details: [community/rewards/README.md](../community/rewards/README.md).
-
-**L11. The contest draw trusts the chain's block producer.** Robinhood Chain is an L2 with a single sequencer. The commit-before-block scheme stops the project from choosing winners after seeing the block hash, but a sequencer that colluded with an entrant could in theory try to influence the hash of the draw block. The cost and visibility of that attack is high relative to the prizes; it is still a trust assumption.
 
 **L12. The payout runner trusts its RPC for history.** The double-pay check scans treasury `Transfer` logs from the RPC. An RPC that hides logs could make a recipient look unpaid; the local journal still prevents a repeat on the same machine. Use a reliable RPC and keep the `rewards/payouts/` journal.
 

@@ -1,6 +1,6 @@
 # Privacy
 
-Applies to the Lydion Guard browser extension, the Lydion MCP server, the lydion.run website and the Lydion community bot. Last updated 3 December 2026.
+Applies to the Lydion Guard browser extension, the Lydion MCP server and the lydion.run website. Last updated 3 December 2026.
 Web version: https://lydion.run/privacy.html
 
 ## In short
@@ -8,7 +8,6 @@ Web version: https://lydion.run/privacy.html
 - Both products run on your device. To do their job they query a few public APIs directly from your device, listed below.
 - Neither product can read, store or use your private keys, seed phrase or wallet password.
 - The website keeps standard server access logs with shortened IP addresses for up to 30 days, only to see overall traffic. No cookies, no trackers, no third parties.
-- The Telegram community bot stores only what it needs to run contests and seasons. Only wallets and points are published.
 
 ## 1. Lydion Guard (browser extension)
 
@@ -57,17 +56,8 @@ This section is about the website only. It does not change anything above: the e
 - **Kept for up to 30 days.** Log files are rotated daily and deleted automatically after 30 days. The traffic report built from them is private and holds only aggregate numbers.
 - **No cookies, no trackers, no third parties.** The site sets no cookies and runs no analytics or tracking scripts. Logs stay on our server and are never sold or shared. Fonts are loaded from Google Fonts, which receives your IP address as with any website you visit.
 
-## 4. Community bot (Telegram)
-If you use the Lydion community bot on Telegram for contests or seasons, it stores:
+## 4. Open source
+The extension, the MCP server, the community rewards engine and this website are open source under the MIT license, so every statement on this page can be checked in the code.
 
-- your Telegram user id and username, and the wallet address you link;
-- your GitHub username, only if you choose to add it;
-- your answers to surveys, if you take part in one.
-
-This data is used only to run contests and seasons: checking eligibility, counting points and sending rewards. Only wallet addresses and points are published (for example on the rewards page), never your Telegram or GitHub identity. To have your data deleted, write to support@lydion.run with your Telegram username; published on-chain transactions cannot be removed.
-
-## 5. Open source
-The extension, the MCP server, the community bot and this website are open source under the MIT license, so every statement on this page can be checked in the code.
-
-## 6. Changes and contact
+## 5. Changes and contact
 If this policy changes, we will update this page and the date above. Questions: support@lydion.run, [X](https://x.com/LydionMCP) or an [issue on GitHub](https://github.com/lydion-mcp/lydion/issues).

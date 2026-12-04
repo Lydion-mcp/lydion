@@ -14,7 +14,7 @@ Last updated 2026-12-03. This page gives order, not dates: "Now" is being built,
 | Lydion Guard | 0.3 in the code; the store update is pending |
 | Robinhood Chain | Read support in the server, merged to `main` |
 | Trust baseline | Private vulnerability reporting, a public threat model, OpenSSF Scorecard, provenance publishing, Dependabot |
-| $LYDN community tools | Holder rewards engine and page, hardened payout runner, provably fair contest draw |
+| $LYDN community tools | Holder rewards engine and page, hardened payout runner |
 
 ## Shipped ✅
 
@@ -76,14 +76,13 @@ $LYDN launches on Pons (Robinhood Chain, chain ID 4663; the contract address is 
 | Independent re-implementation | A second, independent implementation of the rewards math: zero differences on chain data | ✅ |
 | Rewards page | `lydion.run/rewards.html`: how rewards work, eligibility checker by address, past epochs with manifest hashes | ✅ |
 | Payout runner | Owner-run, dry run by default, manifest and treasury checks, resume journal so a crash never pays anyone twice; hardened after review | ✅ |
-| Provably fair contest | Entry list committed before the draw, winners derived from a future Robinhood Chain block hash, reproducible with one command | ✅ code |
 | Site honesty | Placeholder content removed, simulations labelled, install claims checked against npm in CI | ✅ |
 
-Reward pool, epoch length and contest parameters are owner decisions, announced before anything goes live.
+Reward pool and epoch length are owner decisions, announced before anything goes live.
 
 ## Now 🔨
 
-### 0.7.2 · Security hardening of approval paths 🔨
+### 0.7.3 · Security hardening of approval paths 🔨
 
 | Area | What | Status |
 |---|---|---|
@@ -97,8 +96,6 @@ Reports about approval paths go through [SECURITY.md](../SECURITY.md), never pub
 
 | Area | What | Status |
 |---|---|---|
-| Activity seasons | Seasons with a public leaderboard. Points come only from things anyone can verify (holding over time, public GitHub contributions, channel membership, the survey). Dates, point values and prizes are announced before a season opens | 🔨 |
-| Community survey | A short survey that feeds what we build after 0.8 | 🔨 |
 | Site analytics | Private, privacy-first analytics from the web server's own logs: IPs shortened before writing, 30-day retention, no cookies, no tracking scripts | 🔨 |
 
 ## Next 🧭

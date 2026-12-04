@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>$LYDN Holder Rewards &amp; Giveaway | Lydion</title>
-  <meta name="description" content="Hold $LYDN on Robinhood Chain and get rewarded every epoch. Rewards follow how much you held and for how long, computed by open-source code from public chain data. Check your wallet and enter the first $LYDN giveaway." />
+  <title>$LYDN Holder Rewards | Lydion</title>
+  <meta name="description" content="Hold $LYDN on Robinhood Chain and get rewarded every epoch. Rewards follow how much you held and for how long, computed by open-source code from public chain data. Check your wallet." />
   <meta name="theme-color" content="#f6f5f8" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +55,6 @@
         <a href="index.html#guard">Extension</a>
         <a href="index.html#token">Token</a>
         <a href="rewards.html" class="is-active" aria-current="page">Rewards</a>
-        <a href="leaderboard.html">Leaderboard</a>
         <a href="index.html#roadmap">Roadmap</a>
         <a href="docs.html">Docs</a>
       </nav>
@@ -94,7 +93,6 @@
             <div class="rw-hero__actions reveal">
               <a href="https://ponsfamily.com" class="btn btn--gold" target="_blank" rel="noopener">Pons launchpad <i>↗</i></a>
               <a href="#check" class="btn btn--ghost">Check your wallet <i>→</i></a>
-              <a href="#contest" class="rw-hero__link">Giveaway <span>→</span></a>
             </div>
           </div>
 
@@ -269,82 +267,16 @@
       </div>
     </section>
 
-    <!-- ============ CONTEST ============ -->
-    <section class="section rw-contest-sec" id="contest">
-      <div class="container">
-        <header class="sec-head reveal">
-          <p class="label">[ Giveaway ]</p>
-          <h2 class="title">The first <span class="fade">$LYDN giveaway</span></h2>
-          <p class="sec-sub">Free to enter, drawn in the open. Winners come from a future Robinhood Chain block hash, so nobody, including us, can pick them.</p>
-        </header>
-
-        <div class="rw-contest">
-          <article class="rw-enter card reveal">
-            <div class="rw-enter__head">
-              <h3>How to enter</h3>
-              <em class="rw-pill" id="contestPill">Loading</em>
-            </div>
-            <ol class="rw-enter__list">
-              <li><b>Join <a href="https://t.me/lydionmcp" target="_blank" rel="noopener">@lydionmcp</a></b> on Telegram. You must be a member when you enter and when entries close (we re-check everyone before the draw).</li>
-              <li><b>Open the entry bot</b> and send <code>/enter 0xYourWallet</code></li>
-              <li><b>One entry per person.</b> Duplicate or bot accounts are removed.</li>
-              <li><b>No purchase necessary.</b> You don't need to hold or buy $LYDN to enter.</li>
-            </ol>
-            <div class="rw-enter__cta">
-              <a class="btn btn--gold" id="botBtn" href="https://t.me/lydionmcp" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1">Open the entry bot <i>↗</i></a>
-              <span class="rw-muted rw-small" id="botNote">The bot link goes live when entries open.</span>
-            </div>
-            <dl class="rw-prize" id="contestPrize" hidden></dl>
-          </article>
-
-          <article class="rw-timeline card reveal" aria-labelledby="tlTitle">
-            <h3 id="tlTitle">Timeline</h3>
-            <ol class="rw-tl" id="timeline">
-              <li class="rw-tl__i"><i aria-hidden="true"></i><b>Announced soon</b><span>Dates, prizes and the entry bot will appear here.</span></li>
-            </ol>
-          </article>
-        </div>
-
-        <div class="rw-fair card reveal">
-          <div class="rw-fair__copy">
-            <p class="label">Provably fair</p>
-            <h3>How the draw works</h3>
-            <ol class="rw-fair__steps">
-              <li><b>Entries close.</b> The full entry list is hashed and the hash is published here before the draw.</li>
-              <li><b>A future block is fixed.</b> We name a Robinhood Chain block number that hasn't been mined yet.</li>
-              <li><b>Its hash picks the winners.</b> The block hash plus the committed list deterministically selects winners. Same inputs, same result, every time.</li>
-            </ol>
-            <div class="rw-cmd"><code id="cmdDraw">node community/contest/draw.mjs verify</code><button class="copy copy--sm" type="button" data-copy-target="cmdDraw" aria-label="Copy draw verify command">Copy</button></div>
-            <a class="link-arrow" href="https://github.com/lydion-mcp/lydion/tree/main/community/contest" target="_blank" rel="noopener">Draw code on GitHub <i>↗</i></a>
-          </div>
-          <dl class="rw-proof" id="proof">
-            <div><dt>Entry list hash</dt><dd id="pfCommit">Published when entries close</dd></div>
-            <div><dt>Draw block</dt><dd id="pfBlock">Announced with the hash</dd></div>
-            <div><dt>Block hash</dt><dd id="pfHash">Known only once mined</dd></div>
-            <div><dt>Seed</dt><dd id="pfSeed">Derived at the draw</dd></div>
-          </dl>
-        </div>
-
-        <div class="rw-winners card reveal" id="winners" hidden>
-          <div class="rw-winners__head">
-            <h3>Winners</h3>
-            <span class="rw-muted rw-small" id="winnersMeta"></span>
-          </div>
-          <ol class="rw-winners__list" id="winnersList"></ol>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ DISCLAIMER ============ -->
     <section class="rw-terms-sec" id="terms">
       <div class="container">
         <div class="rw-terms">
           <h2>The small print</h2>
           <ul>
-            <li>Holder rewards and giveaway prizes are discretionary community distributions from the team's token allocation. They are not an investment return, interest or yield, and nothing on this page is a promise of future distributions or of any token value.</li>
+            <li>Holder rewards are discretionary community distributions from the team's token allocation. They are not an investment return, interest or yield, and nothing on this page is a promise of future distributions or of any token value.</li>
             <li>Amounts, eligibility rules, exclusions and caps can change between epochs. Each epoch's published results file is what counts.</li>
             <li>Not available where prohibited by law. You are responsible for any taxes or rules that apply to you.</li>
-            <li>The team never DMs first and will never ask for your seed phrase, a signature or a payment to receive rewards or prizes. Only trust links on lydion.run and in <a href="https://t.me/lydionmcp" target="_blank" rel="noopener">@lydionmcp</a>.</li>
+            <li>The team never DMs first and will never ask for your seed phrase, a signature or a payment to receive rewards. Only trust links on lydion.run and from <a href="https://x.com/LydionMCP" target="_blank" rel="noopener">@LydionMCP</a> on X.</li>
           </ul>
         </div>
       </div>

@@ -182,7 +182,7 @@ section.section:not(.is-dark) .card, .stat { background: #fff; }
 .footer .logo span em { font-style: normal; color: var(--gold-2); }
 .footer .logo__mark { width: 30px; height: 30px; }
 
-/* rewards / leaderboard heroes: the graphite panel of the landing hero */
+/* rewards hero: the graphite panel of the landing hero */
 .rw-hero__frame, .lb-hero__frame {
   --bg: #2e3437; --card: #3a4045; --card-2: #41474c; --fg-rgb: 255, 255, 255;
   --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.16);

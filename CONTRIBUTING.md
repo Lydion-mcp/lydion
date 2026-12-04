@@ -22,13 +22,12 @@ npm run test:boot   # offline: server boots, 21 tools, policy engine
 npm test            # full suite against live public APIs (takes a few minutes)
 ```
 
-Community tools (holder rewards, contest):
+Community tools (holder rewards):
 
 ```bash
 cd community
 npm ci
 LYDION_SKIP_LIVE=1 npm test               # rewards engine + payout runner, offline
-LYDION_SKIP_LIVE=1 npm run test:contest   # contest bot + draw, offline
 ```
 
 Run the site locally: `npx serve site` and open the printed URL.
@@ -45,7 +44,7 @@ Run the site locally: `npx serve site` and open the printed URL.
 | Approvals, Telegram, webhooks | `server/src/approvals.js`, `telegram.js`, `notify.js` |
 | Equity Rails | `server/src/equities.js` |
 | Browser extension | `extension/` |
-| Holder rewards, payout runner, contest | `community/` |
+| Holder rewards, payout runner | `community/` |
 | Landing, docs, rewards | `site/` |
 
 `server/src/onchain.js` is copied into `site/js/onchain.js` and `extension/lib/onchain.js`. After editing it, run:

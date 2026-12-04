@@ -8,7 +8,7 @@
 
 - [ ] `cd server && npm run test:boot` (offline)
 - [ ] `cd server && npm test` (live public APIs, no real funds)
-- [ ] `cd community && LYDION_SKIP_LIVE=1 npm test && LYDION_SKIP_LIVE=1 npm run test:contest` (if `community/` changed)
+- [ ] `cd community && LYDION_SKIP_LIVE=1 npm test` (if `community/` changed)
 - [ ] Tests added or updated, and they spend no real funds (throwaway keys, testnets or local mocks)
 
 ## Safety

@@ -9,7 +9,7 @@ body:
     id: component
     attributes:
       label: Component
-      options: [MCP server, Lydion Guard extension, Website / docs, Community tools (rewards / contest)]
+      options: [MCP server, Lydion Guard extension, Website / docs, Community tools (holder rewards)]
     validations:
       required: true
   - type: input

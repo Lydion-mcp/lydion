@@ -1,4 +1,4 @@
-// Lydion · holder rewards + giveaway page (no dependencies)
+// Lydion · holder rewards page (no dependencies)
 // Reads static JSON published next to the site. Never invents numbers: if a file is missing,
 // the matching section shows a "coming soon" state instead.
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,8 +13,8 @@ const blockNum = (v) => (v != null && v !== '' && Number.isSafeInteger(Number(v)
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const SRC = DEMO
-  ? { base: 'rewards/demo/', latest: 'rewards/demo/latest.json', index: 'rewards/demo/index.json', status: 'rewards/demo/contest-status.json', winners: 'rewards/demo/winners.json' }
-  : { base: 'rewards/', latest: 'rewards/latest.json', index: 'rewards/index.json', status: 'contest/status.json', winners: 'contest/winners.json' };
+  ? { base: 'rewards/demo/', latest: 'rewards/demo/latest.json', index: 'rewards/demo/index.json' }
+  : { base: 'rewards/', latest: 'rewards/latest.json', index: 'rewards/index.json' };
 
 /* ---------- nav (same behaviour as the home page) ---------- */
 const nav = $('#nav');
@@ -273,111 +273,6 @@ async function loadHistory() {
 }
 
 /* =========================================================
-   Contest
-   ========================================================= */
-function setProof(id, value, fmt = (v) => v) {
-  if (value == null || value === '') return;
-  const el = $(id);
-  el.textContent = fmt(value);
-  el.classList.add('is-set');
-  if (typeof value === 'string') el.title = value;
-}
-
-async function loadContest() {
-  const [s, w] = await Promise.all([getJSON(SRC.status), getJSON(SRC.winners)]);
-  const status = s.status === 'ok' && s.data && typeof s.data === 'object' ? s.data : null;
-  const win = w.status === 'ok' && w.data && Array.isArray(w.data.winners) ? w.data : null;
-  // winners.json from draw.mjs: { contest, winners: [{ rank, address }] }; plain address strings are accepted too
-  const winners = win
-    ? win.winners
-      .map((w, i) => (typeof w === 'string' ? { address: w, rank: i + 1 } : { address: w?.address, rank: Number.isFinite(Number(w?.rank)) ? Number(w.rank) : i + 1 }))
-      .filter((w) => typeof w.address === 'string' && ADDR_RE.test(w.address))
-      .sort((a, b) => a.rank - b.rank)
-      .map((w) => w.address.toLowerCase())
-    : [];
-  const winId = win ? (win.contest ?? win.id) : null;
-  const drawn = win && winners.length > 0 && (!status || status.id == null || winId == null || String(status.id) === String(winId));
-
-  const pill = $('#contestPill');
-  const botBtn = $('#botBtn');
-  const botNote = $('#botNote');
-  const now = Date.now();
-  const opens = toDate(status?.opensAt), closes = toDate(status?.closesAt);
-
-  // status pill
-  let phase = 'soon';
-  if (drawn) phase = 'drawn';
-  else if (status && opens && now < opens.getTime()) phase = 'scheduled';
-  else if (status && opens && closes && now >= opens.getTime() && now < closes.getTime()) phase = 'open';
-  else if (status && closes && now >= closes.getTime()) phase = 'closed';
-  const pills = {
-    soon: ['Announced soon', 'is-soon'],
-    scheduled: [opens ? `Opens ${fmtDate(opens, false)}` : 'Scheduled', 'is-soon'],
-    open: ['Entries open', 'is-open'],
-    closed: ['Entries closed · draw pending', 'is-soon'],
-    drawn: ['Winners drawn', 'is-done'],
-  };
-  pill.textContent = pills[phase][0];
-  pill.className = 'rw-pill ' + pills[phase][1];
-
-  // bot button: only a t.me link from status.json, and only while entries are open
-  const botUrl = typeof status?.botUrl === 'string' && /^https:\/\/t\.me\/[\w/?=&-]+$/.test(status.botUrl) ? status.botUrl : null;
-  if (botUrl && phase === 'open') {
-    botBtn.href = botUrl;
-    botBtn.removeAttribute('aria-disabled'); botBtn.removeAttribute('tabindex');
-    botNote.textContent = `Entries close ${fmtDate(closes)}.`;
-  } else if (phase === 'scheduled') botNote.textContent = `The bot opens for entries on ${fmtDate(opens)}.`;
-  else if (phase === 'closed') botNote.textContent = 'Entries are closed. The draw is coming up.';
-  else if (phase === 'drawn') botNote.textContent = 'This giveaway is complete. Thanks to everyone who entered.';
-  else botNote.textContent = 'The bot link goes live when entries open. Follow @lydionmcp for the announcement.';
-
-  // prize
-  if (status || win) {
-    const n = Number.isInteger(status?.winners) ? status.winners : (winners.length || null);
-    const prize = formatWhole(status?.prizeTokens ?? win?.prizeTokens);
-    const parts = [];
-    if (n) parts.push(`<div><dt>Winners</dt><dd>${esc(n)}</dd></div>`);
-    if (prize) parts.push(`<div><dt>Prize per winner</dt><dd>${esc(prize)} <small class="rw-muted">$LYDN</small></dd></div>`);
-    if (parts.length) { const p = $('#contestPrize'); p.innerHTML = parts.join(''); p.hidden = false; }
-  }
-
-  // timeline
-  // status.json carries commitHash / drawBlock as soon as they are fixed, before the draw
-  const commit = win?.commitHash || status?.commitHash;
-  const block = blockNum(win?.drawBlock ?? status?.drawBlock);
-  const drawnAt = fmtDate(status?.drawnAt);
-  if (status || win) {
-    const st = (t) => (t ? (now >= t.getTime() ? 'is-done' : 'is-next') : 'is-next');
-    const items = [
-      { cls: phase === 'open' ? 'is-now' : st(opens), t: 'Entries open', s: fmtDate(opens) || 'Date to be announced' },
-      { cls: st(closes), t: 'Entries close', s: fmtDate(closes) || 'Date to be announced' },
-      { cls: commit ? 'is-done' : (phase === 'closed' ? 'is-now' : 'is-next'), t: 'Entry list hash published', s: commit ? shortHash(commit) : 'Right after entries close' },
-      { cls: drawn ? 'is-done' : (commit ? 'is-now' : 'is-next'), t: 'Draw', s: block != null ? `Robinhood Chain block #${block.toLocaleString('en-US')}${drawn && drawnAt ? ` · ${drawnAt}` : ''}` : 'At a future block, announced with the hash', href: block != null ? `${EXPLORER}/block/${block}` : null },
-    ];
-    $('#timeline').innerHTML = items.map((i) => `<li class="rw-tl__i ${i.cls}"><i aria-hidden="true"></i><b>${esc(i.t)}</b><span>${i.href ? `<a href="${esc(i.href)}" target="_blank" rel="noopener">${esc(i.s)} ↗</a>` : esc(i.s)}</span></li>`).join('');
-  }
-
-  // proof values
-  setProof('#pfCommit', isHex(commit) ? commit : null);
-  if (block != null) {
-    const el = $('#pfBlock');
-    el.innerHTML = `<a href="${EXPLORER}/block/${block}" target="_blank" rel="noopener">#${esc(block.toLocaleString('en-US'))} ↗</a>`;
-    el.classList.add('is-set');
-  }
-  setProof('#pfHash', isHex(win?.blockHash) ? win.blockHash : null);
-  setProof('#pfSeed', isHex(win?.seed) ? win.seed : null);
-
-  // winners
-  if (drawn) {
-    $('#winnersList').innerHTML = winners.map((a) => `<li><a href="${EXPLORER}/address/${esc(a)}" target="_blank" rel="noopener" aria-label="Winner ${esc(a)} on the Robinhood Chain explorer"><code>${esc(a)}</code><span aria-hidden="true">↗</span></a></li>`).join('');
-    $('#winnersMeta').textContent = `${winners.length} winner${winners.length === 1 ? '' : 's'}${block != null ? ` · block #${block.toLocaleString('en-US')}` : ''}`;
-    const box = $('#winners');
-    box.hidden = false;
-    io.observe(box);
-  }
-}
-
-/* =========================================================
    Time-weighted balance diagram
    ========================================================= */
 (function twab() {
@@ -419,4 +314,3 @@ async function loadContest() {
 
 loadRewards();
 loadHistory();
-loadContest();
