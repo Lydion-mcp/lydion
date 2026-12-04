@@ -2,6 +2,10 @@
 
 ## Server
 
+### 0.7.3 · Node 18 HTTP fix, spend-gate demo
+- `lydion-mcp http` works on Node 18 again: Web Crypto is polyfilled for the MCP SDK's Streamable HTTP transport (it calls `crypto.randomUUID()`, which Node 18 lacks as a global in ES modules)
+- `npm run gate-demo`: starts the real server over stdio and checks four spends against a $50/day, $25/tx, $500 cap policy; CI runs it on every push, together with the offline limit, approval, grant and execution tests
+
 ### 0.7.2 · Robinhood Chain, lydion.run
 - Project site and links moved to https://lydion.run
 - Robinhood Chain (mainnet, chain id 4663, gas in ETH) as chain `robinhood`: `get_balance`, `get_gas`, `scan_token` (GoPlus covers 4663), `swap_quote` (KyberSwap), `simulate_tx` (`eth_simulateV1` works on Robinhood's public RPC `https://rpc.mainnet.chain.robinhood.com`), explorer links to Blockscout. WETH is curated. Execution stays off unless the owner opts in with `LYDION_EXECUTION_CHAINS=robinhood`, like every mainnet
